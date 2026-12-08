@@ -6,19 +6,16 @@ import { Badge, Button, Card, Field, Notice, Page, PageHeader, Spinner, TextArea
 import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay, formatTime } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
-import type { Json } from '../../lib/database.types'
 import { supabase } from '../../lib/supabase'
 import { RequireStaff } from '../auth/guards'
 import { useAllMatches, useTeams, type Team } from '../admin/api'
-import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, syncWindow } from './api'
+import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffTeams, syncWindow } from './api'
+import { AUTO_SYNC_INTERVAL_MS, applyMatchPlan, lastRun, recordRun, refreshStandings } from './sync'
 import {
   activeCompetitions,
-  championshipOf,
-  toStanding,
   fffMatchesUrl,
   fffTeamKey,
   fffTeamsUrl,
-  incomingToRow,
   isFffMatch,
   isFffTeam,
   mainChampionship,
@@ -60,6 +57,7 @@ function FffSync() {
   const teams = useTeams()
   const existing = useAllMatches()
   const clubNo = useQuery({ queryKey: ['fff', 'clubNo'], queryFn: fetchFffClubNo })
+  const last = useQuery({ queryKey: ['fff', 'lastRun'], queryFn: lastRun })
 
   const [fffTeams, setFffTeams] = useState<FffTeam[] | null>(null)
   const [choices, setChoices] = useState<Record<string, Choice>>({})
@@ -195,31 +193,14 @@ function FffSync() {
   }
 
   async function updateStandings() {
-    if (!supabase || !fffTeams || !club) return
+    if (!fffTeams || !club) return
     setBusy('standings')
     setMessage(null)
     try {
-      const targets = fffTeams
-        .map((fff) => ({ fff, team: teamList.find((t) => t.fff_key === fffTeamKey(fff)), champ: championshipOf(fff) }))
-        .filter((x) => x.team && x.champ)
-      let done = 0
-      for (const { fff, team, champ } of targets) {
-        const lines = await fetchFffStanding(champ!.cp_no, champ!.phase, champ!.poule)
-        if (lines.length === 0) continue
-        const s = toStanding(lines, club, fffTeamKey(fff))
-        const { error } = await supabase.from('standings').upsert({
-          team_id: team!.id,
-          competition: champ!.name,
-          poule: s.poule,
-          matchday: s.matchday,
-          standings_date: s.date,
-          rows: s.rows as unknown as Json,
-          synced_at: new Date().toISOString(),
-        })
-        if (error) throw error
-        done++
-      }
+      const done = await refreshStandings(club, fffTeams, teamList)
+      await recordRun({ automatic: false, standings_count: done })
       await queryClient.invalidateQueries({ queryKey: ['standings'] })
+      await queryClient.invalidateQueries({ queryKey: ['fff', 'lastRun'] })
       setMessage({ tone: 'success', text: `${done} classement(s) mis à jour.` })
     } catch (err) {
       setMessage({
@@ -239,22 +220,15 @@ function FffSync() {
   }, [fffMatches, club, teamList, existing.data])
 
   async function applyPlan() {
-    if (!supabase || !plan) return
+    if (!plan) return
     setBusy('apply')
     try {
-      const now = new Date().toISOString()
-      if (plan.creates.length) {
-        const { error } = await supabase.from('matches').insert(plan.creates.map((m) => incomingToRow(m, now)))
-        if (error) throw error
-      }
-      for (const u of plan.updates) {
-        const row = { ...incomingToRow(u.incoming, now), ...(u.meeting_at !== undefined ? { meeting_at: u.meeting_at } : {}) }
-        const { error } = await supabase.from('matches').update(row).eq('id', u.id)
-        if (error) throw error
-      }
+      const r = await applyMatchPlan(plan)
+      await recordRun({ automatic: false, created_count: r.created, updated_count: r.updated })
       await queryClient.invalidateQueries({ queryKey: ['matches'] })
+      await queryClient.invalidateQueries({ queryKey: ['fff', 'lastRun'] })
       navigate('/admin/matchs', {
-        state: { flash: `Synchronisation terminée : ${plan.creates.length} ajouté(s), ${plan.updates.length} mis à jour.` },
+        state: { flash: `Synchronisation terminée : ${r.created} ajouté(s), ${r.updated} mis à jour.` },
       })
     } catch (err) {
       setMessage({ tone: 'error', text: friendlyError(err) })
@@ -273,6 +247,18 @@ function FffSync() {
         back={{ to: '/admin/matchs', label: 'Matchs' }}
       />
       {!club && <Notice tone="error">Le numéro FFF du club n’est pas renseigné dans les réglages.</Notice>}
+      <Notice>
+        Mise à jour automatique : dès qu’un dirigeant ouvre l’app, horaires, scores et classements des équipes reliées sont
+        actualisés s’ils datent de plus de {AUTO_SYNC_INTERVAL_MS / 3_600_000} heures.
+        {last.data && (
+          <>
+            <br />
+            Dernière mise à jour : {formatShortDay(new Date(last.data.ran_at))} à {formatTime(new Date(last.data.ran_at))}
+            {last.data.automatic ? ' (automatique)' : ' (manuelle)'}
+            {last.data.error && ' — échec, nouvel essai à la prochaine ouverture'}
+          </>
+        )}
+      </Notice>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <Card title="1. Équipes engagées à la FFF">

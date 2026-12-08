@@ -1,9 +1,11 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { useAutoFffSync } from '../../features/fff/useAutoFffSync'
 import { BottomNav } from './BottomNav'
 import { Header } from './Header'
 import styles from './AppShell.module.css'
 
 export function AppShell() {
+  useAutoFffSync()
   return (
     <div className={styles.shell}>
       <a href="#contenu" className={styles.skip} onClick={(e) => {

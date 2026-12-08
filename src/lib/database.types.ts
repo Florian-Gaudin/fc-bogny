@@ -91,6 +91,40 @@ export type Database = {
         }
         Relationships: []
       }
+      fff_sync_runs: {
+        Row: {
+          automatic: boolean
+          created_count: number
+          error: string | null
+          id: number
+          ran_at: string
+          ran_by: string | null
+          standings_count: number
+          updated_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          automatic?: boolean
+          created_count?: number
+          error?: string | null
+          id?: never
+          ran_at?: string
+          ran_by?: string | null
+          standings_count?: number
+          updated_count?: number
+        }
+        Update: {
+          automatic?: boolean
+          created_count?: number
+          error?: string | null
+          id?: never
+          ran_at?: string
+          ran_by?: string | null
+          standings_count?: number
+          updated_count?: number
+        }
+        Relationships: []
+      }
       invitations: {
         Row: {
           created_at: string
