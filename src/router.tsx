@@ -35,6 +35,7 @@ export const router = createHashRouter([
       { path: 'admin/matchs', lazy: () => import('./features/admin/MatchesAdminPage') },
       { path: 'admin/matchs/nouveau', lazy: () => import('./features/admin/MatchFormPage') },
       { path: 'admin/matchs/import', lazy: () => import('./features/admin/MatchImportPage') },
+      { path: 'admin/fff', lazy: () => import('./features/fff/FffSyncPage') },
       { path: 'admin/matchs/:id', lazy: () => import('./features/admin/MatchFormPage') },
       { path: 'admin/equipes', lazy: () => import('./features/admin/TeamsPage') },
       { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },

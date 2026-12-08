@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { FileUp, Plus } from 'lucide-react'
+import { FileUp, Plus, RefreshCw } from 'lucide-react'
 import { Badge, Notice, Page, PageHeader, Segmented, Spinner } from '../../components/ui'
 import { buttonClass } from '../../components/ui/styles'
 import { formatShortDay, formatTime } from '../../lib/dates'
@@ -48,6 +48,10 @@ function MatchesAdmin() {
         <Link to="/admin/matchs/import" className={buttonClass('secondary')}>
           <FileUp size={20} aria-hidden="true" />
           Importer un fichier
+        </Link>
+        <Link to="/admin/fff" className={buttonClass('secondary')}>
+          <RefreshCw size={20} aria-hidden="true" />
+          Synchroniser FFF
         </Link>
       </div>
 

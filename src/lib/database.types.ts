@@ -20,6 +20,7 @@ export type Database = {
           accent_color: string
           acronym: string
           facebook_url: string | null
+          fff_club_no: number | null
           first_team_competition: string
           first_team_name: string
           founded_year: number
@@ -44,6 +45,7 @@ export type Database = {
           accent_color: string
           acronym: string
           facebook_url?: string | null
+          fff_club_no?: number | null
           first_team_competition: string
           first_team_name: string
           founded_year: number
@@ -67,6 +69,7 @@ export type Database = {
           accent_color?: string
           acronym?: string
           facebook_url?: string | null
+          fff_club_no?: number | null
           first_team_competition?: string
           first_team_name?: string
           founded_year?: number
@@ -141,6 +144,8 @@ export type Database = {
           competition: string | null
           created_at: string
           created_by: string | null
+          fff_ma_no: number | null
+          fff_synced_at: string | null
           id: number
           is_home: boolean
           kickoff_at: string
@@ -159,6 +164,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           competition?: string | null
+          fff_ma_no?: number | null
+          fff_synced_at?: string | null
           created_at?: string
           created_by?: string | null
           id?: never
@@ -178,6 +185,8 @@ export type Database = {
         }
         Update: {
           competition?: string | null
+          fff_ma_no?: number | null
+          fff_synced_at?: string | null
           created_at?: string
           created_by?: string | null
           id?: never
@@ -238,6 +247,7 @@ export type Database = {
           category: string
           created_at: string
           default_competition: string | null
+          fff_key: string | null
           format: string
           id: number
           name: string
@@ -248,6 +258,7 @@ export type Database = {
           category: string
           created_at?: string
           default_competition?: string | null
+          fff_key?: string | null
           format?: string
           id?: never
           name: string
@@ -257,6 +268,7 @@ export type Database = {
           category?: string
           created_at?: string
           default_competition?: string | null
+          fff_key?: string | null
           format?: string
           id?: never
           name?: string

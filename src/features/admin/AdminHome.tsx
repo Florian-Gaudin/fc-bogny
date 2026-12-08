@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
-import { CalendarDays, ChevronRight, Shirt, Users } from 'lucide-react'
+import { CalendarDays, ChevronRight, RefreshCw, Shirt, Users } from 'lucide-react'
 import { Page, PageHeader } from '../../components/ui'
 import { RequireStaff } from '../auth/guards'
 import styles from './admin.module.css'
 
 const SECTIONS = [
   { to: '/admin/matchs', label: 'Matchs', hint: 'Créer, modifier, importer le calendrier', icon: CalendarDays },
+  { to: '/admin/fff', label: 'Synchroniser avec la FFF', hint: 'Dates, horaires et scores officiels', icon: RefreshCw },
   { to: '/admin/equipes', label: 'Équipes', hint: 'Seniors, jeunes… et leur championnat', icon: Shirt },
   { to: '/admin/membres', label: 'Membres et invitations', hint: 'Inviter, voir les comptes, changer les rôles', icon: Users },
 ]

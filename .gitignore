@@ -11,3 +11,7 @@ supabase/.temp/
 supabase/.branches/
 .DS_Store
 Thumbs.db
+
+# Réponses brutes de l'API FFF (contiennent des données personnelles de bénévoles) : jamais dans le dépôt public
+docs/fff-*.json
+docs/*.txt

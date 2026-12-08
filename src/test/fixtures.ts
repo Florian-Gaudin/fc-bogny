@@ -18,6 +18,8 @@ export const sampleMatch: MatchWithTeam = {
   score_against: null,
   scorers: null,
   created_by: null,
+  fff_ma_no: null,
+  fff_synced_at: null,
   created_at: '2026-12-01T10:00:00Z',
   updated_at: '2026-12-01T10:00:00Z',
 }
