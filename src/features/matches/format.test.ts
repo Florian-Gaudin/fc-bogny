@@ -21,3 +21,13 @@ describe('format des matchs', () => {
     expect(e.description).toBe('R1 Grand-Est\nRendez-vous : 13 h 45\nCoup d’envoi : 15 h 00')
   })
 })
+
+describe('issue d’un match', () => {
+  it('donne V, N ou D du point de vue du club', async () => {
+    const { matchOutcome } = await import('./api')
+    expect(matchOutcome({ score_for: 3, score_against: 1 })).toBe('V')
+    expect(matchOutcome({ score_for: 1, score_against: 1 })).toBe('N')
+    expect(matchOutcome({ score_for: 0, score_against: 2 })).toBe('D')
+    expect(matchOutcome({ score_for: null, score_against: null })).toBeNull()
+  })
+})

@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, ExternalLink, RefreshCw } from 'lucide-react'
+import { Download, ExternalLink, RefreshCw, Trophy } from 'lucide-react'
 import { Badge, Button, Card, Field, Notice, Page, PageHeader, Spinner, TextArea } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay, formatTime } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
+import type { Json } from '../../lib/database.types'
 import { supabase } from '../../lib/supabase'
 import { RequireStaff } from '../auth/guards'
 import { useAllMatches, useTeams, type Team } from '../admin/api'
-import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffTeams, syncWindow } from './api'
+import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, syncWindow } from './api'
 import {
   activeCompetitions,
+  championshipOf,
+  toStanding,
   fffMatchesUrl,
   fffTeamKey,
   fffTeamsUrl,
@@ -191,6 +194,43 @@ function FffSync() {
     }
   }
 
+  async function updateStandings() {
+    if (!supabase || !fffTeams || !club) return
+    setBusy('standings')
+    setMessage(null)
+    try {
+      const targets = fffTeams
+        .map((fff) => ({ fff, team: teamList.find((t) => t.fff_key === fffTeamKey(fff)), champ: championshipOf(fff) }))
+        .filter((x) => x.team && x.champ)
+      let done = 0
+      for (const { fff, team, champ } of targets) {
+        const lines = await fetchFffStanding(champ!.cp_no, champ!.phase, champ!.poule)
+        if (lines.length === 0) continue
+        const s = toStanding(lines, club, fffTeamKey(fff))
+        const { error } = await supabase.from('standings').upsert({
+          team_id: team!.id,
+          competition: champ!.name,
+          poule: s.poule,
+          matchday: s.matchday,
+          standings_date: s.date,
+          rows: s.rows as unknown as Json,
+          synced_at: new Date().toISOString(),
+        })
+        if (error) throw error
+        done++
+      }
+      await queryClient.invalidateQueries({ queryKey: ['standings'] })
+      setMessage({ tone: 'success', text: `${done} classement(s) mis à jour.` })
+    } catch (err) {
+      setMessage({
+        tone: 'error',
+        text: err instanceof FffUnavailableError ? 'La FFF n’a pas répondu. Réessaie dans un moment.' : friendlyError(err),
+      })
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const plan: SyncPlan | null = useMemo(() => {
     if (!fffMatches || !club) return null
     const teamIdByKey = new Map(teamList.filter((t) => t.fff_key).map((t) => [t.fff_key as string, t.id]))
@@ -322,6 +362,20 @@ function FffSync() {
                 onRead={readPastedMatches}
               />
             )}
+          </>
+        )}
+      </Card>
+
+      <Card title="Classements">
+        {linkedKeys.size === 0 || !fffTeams ? (
+          <p className={uiStyles.hint}>Disponible après l’étape 1, pour chaque équipe reliée.</p>
+        ) : (
+          <>
+            <p className={uiStyles.hint}>Récupère le classement officiel de la poule de chaque équipe reliée.</p>
+            <Button block variant="secondary" loading={busy === 'standings'} onClick={() => void updateStandings()}>
+              <Trophy size={20} aria-hidden="true" />
+              Mettre à jour les classements
+            </Button>
           </>
         )}
       </Card>

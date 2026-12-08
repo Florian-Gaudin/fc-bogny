@@ -242,6 +242,45 @@ export type Database = {
         }
         Relationships: []
       }
+      standings: {
+        Row: {
+          competition: string
+          matchday: number | null
+          poule: string | null
+          rows: Json
+          standings_date: string | null
+          synced_at: string
+          team_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          competition: string
+          matchday?: number | null
+          poule?: string | null
+          rows: Json
+          standings_date?: string | null
+          synced_at?: string
+          team_id: number
+        }
+        Update: {
+          competition?: string
+          matchday?: number | null
+          poule?: string | null
+          rows?: Json
+          standings_date?: string | null
+          synced_at?: string
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "standings_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           category: string

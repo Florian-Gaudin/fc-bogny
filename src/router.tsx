@@ -6,9 +6,11 @@ import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/home/HomePage'
 import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
+import { MatchesPage } from './features/matches/MatchesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { StandingsPage } from './features/standings/StandingsPage'
 
 export const router = createHashRouter([
   {
@@ -17,6 +19,8 @@ export const router = createHashRouter([
       { index: true, element: <HomePage /> },
       { path: 'plus', element: <MorePage /> },
       { path: 'calendrier', element: <CalendarSubscribePage /> },
+      { path: 'classements', element: <StandingsPage /> },
+      { path: 'matchs', element: <MatchesPage /> },
 
       // Comptes
       { path: 'connexion', element: <LoginPage /> },

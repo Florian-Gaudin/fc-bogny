@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router'
-import { ClipboardList, Coffee, House, IdCard, Menu, type LucideIcon } from 'lucide-react'
+import { CalendarDays, House, IdCard, Menu, Trophy, type LucideIcon } from 'lucide-react'
 import styles from './BottomNav.module.css'
 
 interface NavItem {
@@ -11,8 +11,8 @@ interface NavItem {
 
 const ITEMS: NavItem[] = [
   { to: '/', label: 'Accueil', icon: House, end: true },
-  { to: '/compo', label: 'Compo', icon: ClipboardList },
-  { to: '/buvette', label: 'Buvette', icon: Coffee },
+  { to: '/matchs', label: 'Matchs', icon: CalendarDays },
+  { to: '/classements', label: 'Classements', icon: Trophy },
   { to: '/carte', label: 'Ma carte', icon: IdCard },
   { to: '/plus', label: 'Plus', icon: Menu },
 ]

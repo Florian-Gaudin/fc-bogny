@@ -1,0 +1,177 @@
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 2px var(--space-4);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.chip[aria-selected='true'] {
+  background: var(--club-sky);
+  border-color: var(--club-sky);
+  color: var(--club-ink);
+}
+
+.record {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.month {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-transform: capitalize;
+  color: var(--color-text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.when {
+  flex: none;
+  width: 4.6rem;
+  display: grid;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.when strong {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.teams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.us {
+  font-weight: var(--weight-black);
+}
+
+.score {
+  font-weight: var(--weight-black);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  align-items: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.teamBadge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--club-sky);
+  color: var(--club-ink);
+  font-weight: var(--weight-bold);
+}
+
+.flag {
+  color: var(--color-danger);
+  font-weight: var(--weight-bold);
+}
+
+/* Badges V / N / D : couleur + lettre (jamais la couleur seule) */
+.outcome {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-black);
+  font-size: var(--text-sm);
+}
+
+.oV {
+  background: #1d7a3a;
+  color: #fff;
+}
+
+.oN {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.oD {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.empty {
+  padding: var(--space-5) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.subscribe {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-underline-offset: 3px;
+}

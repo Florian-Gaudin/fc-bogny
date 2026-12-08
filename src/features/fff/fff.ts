@@ -24,6 +24,8 @@ export interface FffTeamRef {
 
 export interface FffEngagement {
   competition: { cp_no: number; name: string; type?: string }
+  phase?: { number?: number | null } | null
+  poule?: { stage_number?: number | null } | null
   en_elimine?: string
   en_forf_gene?: string
 }
@@ -65,6 +67,10 @@ export function fffTeamsUrl(clubNo: number): string {
 
 export function fffMatchesUrl(competitionNo: number, after: string, before: string, page = 1): string {
   return `${FFF_API}/api/match_entities.json?competition.cp_no=${competitionNo}&ma_dat[after]=${after}&ma_dat[before]=${before}&page=${page}`
+}
+
+export function fffStandingsUrl(competitionNo: number, phase: number, poule: number): string {
+  return `${FFF_API}/api/compets/${competitionNo}/phases/${phase}/poules/${poule}/classement_journees.json`
 }
 
 /* ---------- Équipes ---------- */
@@ -121,6 +127,7 @@ export function activeCompetitions(teams: FffTeam[]): { cp_no: number; name: str
 const ABBREVIATIONS = new Set([
   'AC', 'ACS', 'AFC', 'AJ', 'AS', 'ASC', 'ASPTT', 'CA', 'CO', 'CS', 'CSO', 'ES', 'ESA', 'FC', 'FCO', 'GS', 'JS', 'OFC',
   'RC', 'SA', 'SC', 'SO', 'SR', 'UA', 'UL', 'US', 'USA', 'USC', 'USF', 'USM', 'UF', 'AAS', 'AO', 'CAP', 'EFC', 'ENT',
+  'OAM', 'USAG', 'USO', 'ASPV', 'FCSR', 'RCSA', 'JSA', 'ESC', 'USSA', 'AJA', 'OGC', 'SCO',
 ])
 const SMALL_WORDS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'sous', 'et', 'en', 'aux', 'au', 'lès', 'les'])
 
@@ -371,4 +378,101 @@ export function isFffMatch(x: unknown): x is FffMatch {
 
 export function isFffTeam(x: unknown): x is FffTeam {
   return !!x && typeof x === 'object' && 'category_code' in x && 'club' in x && !('ma_no' in x)
+}
+
+/* ---------- Classements ---------- */
+
+/** Championnat d'une équipe avec sa phase et sa poule (pour l'adresse du classement). */
+export function championshipOf(team: FffTeam): { cp_no: number; name: string; phase: number; poule: number } | null {
+  const ch = team.engagements?.find((e) => e.competition.type === 'CH' && e.en_forf_gene !== 'O')
+  if (!ch) return null
+  return {
+    cp_no: ch.competition.cp_no,
+    name: prettifyName(ch.competition.name),
+    phase: ch.phase?.number ?? 1,
+    poule: ch.poule?.stage_number ?? 1,
+  }
+}
+
+export interface FffStandingLine {
+  rank: number
+  point_count: number
+  penalty_point_count?: number | null
+  total_games_count: number
+  won_games_count: number
+  draw_games_count: number
+  lost_games_count: number
+  forfeits_games_count?: number | null
+  goals_for_count: number
+  goals_against_count: number
+  cj_no?: number | null
+  date?: string | null
+  is_forfait?: boolean | null
+  poule?: { name?: string | null } | null
+  equipe: FffTeamRef
+}
+
+/** Ligne de classement telle que stockée et affichée par l'app. */
+export interface StandingRow {
+  rank: number
+  name: string
+  points: number
+  played: number
+  won: number
+  drawn: number
+  lost: number
+  forfeits: number
+  gf: number
+  ga: number
+  /** Différence de buts signée (l'API FFF la donne sans le signe). */
+  diff: number
+  penalty: number
+  isClub: boolean
+  withdrawn: boolean
+}
+
+export interface ParsedStanding {
+  teamKey: string | null
+  poule: string | null
+  matchday: number | null
+  date: string | null
+  rows: StandingRow[]
+}
+
+export function isFffStandingLine(x: unknown): x is FffStandingLine {
+  return !!x && typeof x === 'object' && 'rank' in x && 'point_count' in x && 'equipe' in x
+}
+
+/** Classement FFF → lignes de l'app, triées par rang ; repère la ligne du club. */
+export function toStanding(lines: FffStandingLine[], clubNo: number, teamKey?: string): ParsedStanding {
+  const sorted = [...lines].sort((a, b) => a.rank - b.rank)
+  const ours = sorted.find((l) => l.equipe.club.cl_no === clubNo && (!teamKey || fffTeamKey(l.equipe) === teamKey))
+  const first = sorted[0]
+  return {
+    teamKey: ours ? fffTeamKey(ours.equipe) : null,
+    poule: first?.poule?.name ? prettifyName(first.poule.name) : null,
+    matchday: first?.cj_no ?? null,
+    date: first?.date ? first.date.slice(0, 10) : null,
+    rows: sorted.map((l) => ({
+      rank: l.rank,
+      name: prettifyName(l.equipe.short_name),
+      points: l.point_count,
+      played: l.total_games_count,
+      won: l.won_games_count,
+      drawn: l.draw_games_count,
+      lost: l.lost_games_count,
+      forfeits: l.forfeits_games_count ?? 0,
+      gf: l.goals_for_count,
+      ga: l.goals_against_count,
+      diff: l.goals_for_count - l.goals_against_count,
+      penalty: l.penalty_point_count ?? 0,
+      isClub: l === ours,
+      withdrawn: Boolean(l.is_forfait),
+    })),
+  }
+}
+
+/** « 6e », « 1er » */
+export function ordinal(rank: number): string {
+  return rank === 1 ? '1er' : `${rank}e`
 }

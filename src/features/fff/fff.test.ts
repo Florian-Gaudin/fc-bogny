@@ -1,5 +1,11 @@
 import {
   activeCompetitions,
+  championshipOf,
+  fffStandingsUrl,
+  isFffStandingLine,
+  ordinal,
+  toStanding,
+  type FffStandingLine,
   fffKickoff,
   fffMatchesUrl,
   fffTeamKey,
@@ -99,6 +105,7 @@ describe('mise en forme', () => {
     expect(prettifyName('ST ETIENNE DU ROUVRAY')).toBe('St Etienne du Rouvray')
     expect(prettifyName('U15 RÉGIONAL 2')).toBe('U15 Régional 2')
     expect(prettifyName('CHARLEVILLE-MÉZIÈRES')).toBe('Charleville-Mézières')
+    expect(prettifyName('CHARLEVILLE PRIX OAM')).toBe('Charleville Prix OAM')
     expect(prettifyName(null)).toBe('')
   })
 
@@ -231,5 +238,74 @@ describe('copier-coller', () => {
 
   it('signale un texte qui n’est pas du JSON', () => {
     expect(() => parsePastedJson('<html>Oops</html>')).toThrow()
+  })
+})
+
+describe('classements', () => {
+  const line = (rank: number, name: string, cl_no: number, code: number, gf: number, ga: number, extra: Partial<FffStandingLine> = {}): FffStandingLine => ({
+    rank,
+    point_count: 30 - rank,
+    penalty_point_count: 0,
+    total_games_count: 12,
+    won_games_count: 5,
+    draw_games_count: 2,
+    lost_games_count: 5,
+    forfeits_games_count: 0,
+    goals_for_count: gf,
+    goals_against_count: ga,
+    cj_no: 13,
+    date: '2026-12-07T00:00:00+00:00',
+    is_forfait: false,
+    poule: { name: 'POULE A' },
+    equipe: { club: { cl_no }, category_code: 'SEM', code, short_name: name },
+    ...extra,
+  })
+
+  it('construit l’adresse du classement d’une poule', () => {
+    expect(fffStandingsUrl(449966, 1, 1)).toBe(
+      'https://api-dofa.fff.fr/api/compets/449966/phases/1/poules/1/classement_journees.json',
+    )
+  })
+
+  it('trouve le championnat d’une équipe avec sa phase et sa poule', () => {
+    const team: FffTeam = {
+      ...seniorsA,
+      engagements: [{ competition: { cp_no: 449966, name: 'RÉGIONAL 1 HOMIRIS', type: 'CH' }, phase: { number: 1 }, poule: { stage_number: 1 } }],
+    }
+    expect(championshipOf(team)).toEqual({ cp_no: 449966, name: 'Régional 1 Homiris', phase: 1, poule: 1 })
+    expect(championshipOf({ ...team, engagements: [] })).toBeNull()
+  })
+
+  it('trie, repère le club et recalcule la différence de buts signée', () => {
+    const s = toStanding(
+      [line(6, 'BOGNY FC', BOGNY, 1, 17, 22), line(1, 'SEDAN ARDENNES CS', 380, 1, 36, 7), line(2, 'STADE DE REIMS', 21944, 2, 39, 6)],
+      BOGNY,
+      'SEM-1',
+    )
+    expect(s).toMatchObject({ teamKey: 'SEM-1', poule: 'Poule A', matchday: 13, date: '2026-12-07' })
+    expect(s.rows.map((r) => r.rank)).toEqual([1, 2, 6])
+    expect(s.rows[2]).toMatchObject({ name: 'Bogny FC', diff: -5, isClub: true })
+    expect(s.rows[0]).toMatchObject({ name: 'Sedan Ardennes CS', diff: 29, isClub: false })
+  })
+
+  it('ne confond pas deux équipes du club dans la même poule', () => {
+    const s = toStanding([line(1, 'BOGNY FC', BOGNY, 1, 10, 0), line(2, 'BOGNY FC', BOGNY, 2, 5, 5)], BOGNY, 'SEM-2')
+    expect(s.rows.map((r) => r.isClub)).toEqual([false, true])
+  })
+
+  it('signale les forfaits généraux', () => {
+    const s = toStanding([line(13, 'MORGENDOIS FC', 1577, 1, 0, 0, { is_forfait: true })], BOGNY)
+    expect(s.rows[0]?.withdrawn).toBe(true)
+    expect(s.teamKey).toBeNull()
+  })
+
+  it('reconnaît une ligne de classement collée', () => {
+    expect(isFffStandingLine(line(1, 'X', 1, 1, 0, 0))).toBe(true)
+    expect(isFffStandingLine(marnavalBogny)).toBe(false)
+  })
+
+  it('écrit les rangs en français', () => {
+    expect(ordinal(1)).toBe('1er')
+    expect(ordinal(6)).toBe('6e')
   })
 })

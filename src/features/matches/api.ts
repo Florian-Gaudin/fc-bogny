@@ -24,6 +24,36 @@ export async function fetchUpcomingMatches(limit = UPCOMING_LIMIT, now: Date = n
   return data
 }
 
+/** Matchs passés de la saison (les plus récents d'abord), éventuellement pour une équipe. */
+export async function fetchPastMatches(now: Date = new Date(), limit = 300): Promise<MatchWithTeam[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('matches')
+    .select('*, team:teams(id, name)')
+    .lt('kickoff_at', new Date(now.getTime() - MATCH_DISPLAY_WINDOW_MS).toISOString())
+    .order('kickoff_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data
+}
+
+export function usePastMatches() {
+  return useQuery({ queryKey: ['matches', 'past'], queryFn: () => fetchPastMatches(), staleTime: 1000 * 60 * 10 })
+}
+
+/** Tous les matchs à venir (page Matchs), au-delà des 6 du carrousel. */
+export function useAllUpcomingMatches() {
+  return useQuery({ queryKey: ['matches', 'upcoming', 'all'], queryFn: () => fetchUpcomingMatches(200), staleTime: 1000 * 60 * 5 })
+}
+
+export type Outcome = 'V' | 'N' | 'D'
+
+/** Victoire, nul ou défaite du club (null si pas de score). */
+export function matchOutcome(m: Pick<MatchWithTeam, 'score_for' | 'score_against'>): Outcome | null {
+  if (m.score_for === null || m.score_against === null) return null
+  return m.score_for > m.score_against ? 'V' : m.score_for === m.score_against ? 'N' : 'D'
+}
+
 export function useUpcomingMatches() {
   return useQuery({
     queryKey: ['matches', 'upcoming'],
