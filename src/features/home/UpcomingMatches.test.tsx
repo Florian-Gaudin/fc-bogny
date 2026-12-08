@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router'
 import { UpcomingMatches } from './UpcomingMatches'
 import { sampleMatch } from '../../test/fixtures'
 
@@ -10,7 +11,11 @@ vi.mock('../matches/api', () => ({ useUpcomingMatches: () => useUpcomingMatches(
 vi.mock('../../lib/supabase', () => ({ supabase: null }))
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
+  )
 }
 
 const ok = (data: unknown) => ({ data, isPending: false, isError: false })

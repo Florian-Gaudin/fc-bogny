@@ -1,14 +1,56 @@
+/** Messages déjà rédigés en français par la base (fonctions et triggers du club). */
+const DATABASE_MESSAGES = [
+  'Seul le président',
+  'Le club doit garder',
+  'Invitation',
+  'Réservé aux',
+  'Connexion requise',
+  'Profil introuvable',
+]
+
+interface ErrorLike {
+  message?: string
+  code?: string
+  status?: number
+}
+
+function asErrorLike(error: unknown): ErrorLike {
+  if (error && typeof error === 'object') return error as ErrorLike
+  return { message: String(error ?? '') }
+}
+
 /** Traduit une erreur technique en message compréhensible par tout le monde. */
 export function friendlyError(error: unknown): string {
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
   if (!online) return 'Pas de connexion Internet. Les infos s’afficheront dès que le réseau revient.'
 
-  const message = error instanceof Error ? error.message : String(error ?? '')
+  const { message = '', code, status } = asErrorLike(error)
+
+  if (DATABASE_MESSAGES.some((m) => message.startsWith(m))) return message
+
+  // Connexion par e-mail (Supabase Auth)
+  const wait = /after (\d+) seconds?/i.exec(message)
+  if (wait) return `Patiente encore ${wait[1]} secondes avant de redemander un code.`
+  if (/email rate limit|over_email_send_rate_limit/i.test(message) || code === 'over_email_send_rate_limit') {
+    return 'Trop d’e-mails envoyés pour le moment. Réessaie un peu plus tard.'
+  }
+  if (/token has expired|invalid.*(otp|token)|otp_expired/i.test(message) || code === 'otp_expired') {
+    return 'Code incorrect ou expiré. Vérifie les 6 chiffres ou demande un nouveau code.'
+  }
+  if (/invalid.*email|validate email/i.test(message) || code === 'email_address_invalid') {
+    return 'Cette adresse e-mail ne semble pas valide.'
+  }
+
+  // Base de données
+  if (code === '23505') return 'Cet élément existe déjà.'
+  if (code === '23503') return 'Impossible : cet élément est encore utilisé ailleurs (par exemple des matchs liés à cette équipe).'
+  if (code === '23514' || code === '22P02' || code === '22007') return 'Une des valeurs saisies n’est pas valide.'
+
   if (/failed to fetch|network|load failed|timeout/i.test(message)) {
     return 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.'
   }
-  if (/jwt|permission|not authorized|row-level security|401|403/i.test(message)) {
-    return 'Tu n’as pas accès à cette information.'
+  if (status === 401 || status === 403 || code === '42501' || /jwt|permission|not authorized|row-level security/i.test(message)) {
+    return 'Tu n’as pas les droits pour faire ça.'
   }
   return 'Un souci est survenu. Réessaie dans un instant.'
 }

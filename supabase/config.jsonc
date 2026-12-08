@@ -449,6 +449,12 @@
     }
   },
 
+  // Flux iCalendar public du club (abonnement depuis l'agenda du téléphone) : aucun jeton requis
+  "functions": {
+    "calendar": {
+      "verify_jwt": false
+    }
+  },
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

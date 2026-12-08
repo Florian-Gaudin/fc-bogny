@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { Link } from 'react-router'
+import { CalendarCheck, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { env } from '../../config/env'
 import { friendlyError } from '../../lib/errors'
 import { MatchCard } from '../matches/MatchCard'
 import { useUpcomingMatches, type MatchWithTeam } from '../matches/api'
@@ -37,6 +39,12 @@ export function UpcomingMatches() {
         </>
       ) : (
         <MatchCarousel matches={matches ?? []} title={title} />
+      )}
+      {env.hasBackend && (
+        <Link to="/calendrier" className={styles.subscribe}>
+          <CalendarCheck size={18} aria-hidden="true" />
+          Recevoir tous les matchs dans mon agenda
+        </Link>
       )}
     </section>
   )

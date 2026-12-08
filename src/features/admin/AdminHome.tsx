@@ -1,0 +1,37 @@
+import { Link } from 'react-router'
+import { CalendarDays, ChevronRight, Shirt, Users } from 'lucide-react'
+import { Page, PageHeader } from '../../components/ui'
+import { RequireStaff } from '../auth/guards'
+import styles from './admin.module.css'
+
+const SECTIONS = [
+  { to: '/admin/matchs', label: 'Matchs', hint: 'Créer, modifier, importer le calendrier', icon: CalendarDays },
+  { to: '/admin/equipes', label: 'Équipes', hint: 'Seniors, jeunes… et leur championnat', icon: Shirt },
+  { to: '/admin/membres', label: 'Membres et invitations', hint: 'Inviter, voir les comptes, changer les rôles', icon: Users },
+]
+
+export function Component() {
+  return (
+    <RequireStaff>
+      <Page>
+        <PageHeader title="Administration" subtitle="Gestion du club" back={{ to: '/compte', label: 'Mon compte' }} />
+        <ul className={styles.tiles}>
+          {SECTIONS.map(({ to, label, hint, icon: Icon }) => (
+            <li key={to}>
+              <Link to={to} className={styles.tile}>
+                <span className={styles.tileIcon}>
+                  <Icon size={24} aria-hidden="true" />
+                </span>
+                <span className={styles.tileText}>
+                  <span className={styles.tileLabel}>{label}</span>
+                  <span className={styles.tileHint}>{hint}</span>
+                </span>
+                <ChevronRight size={20} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Page>
+    </RequireStaff>
+  )
+}

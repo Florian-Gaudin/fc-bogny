@@ -15,7 +15,30 @@ describe('friendlyError', () => {
   })
 
   it('traduit un refus d’accès', () => {
-    expect(friendlyError(new Error('new row violates row-level security policy'))).toMatch(/pas accès/)
+    expect(friendlyError({ code: '42501', message: 'new row violates row-level security policy' })).toMatch(/pas les droits/)
+  })
+
+  it('laisse passer les messages français de la base', () => {
+    expect(friendlyError({ code: '42501', message: 'Seul le président peut changer un rôle' })).toBe(
+      'Seul le président peut changer un rôle',
+    )
+    expect(friendlyError({ code: '22023', message: 'Invitation expirée ou déjà utilisée' })).toBe(
+      'Invitation expirée ou déjà utilisée',
+    )
+  })
+
+  it('traduit les erreurs de connexion par code', () => {
+    expect(friendlyError({ message: 'For security purposes, you can only request this after 42 seconds.' })).toBe(
+      'Patiente encore 42 secondes avant de redemander un code.',
+    )
+    expect(friendlyError({ message: 'Token has expired or is invalid' })).toMatch(/Code incorrect ou expiré/)
+    expect(friendlyError({ message: 'Email rate limit exceeded' })).toMatch(/Trop d’e-mails/)
+    expect(friendlyError({ message: 'Unable to validate email address: invalid format' })).toMatch(/adresse e-mail/)
+  })
+
+  it('traduit les contraintes de la base', () => {
+    expect(friendlyError({ code: '23505', message: 'duplicate key' })).toBe('Cet élément existe déjà.')
+    expect(friendlyError({ code: '23503', message: 'fk' })).toMatch(/encore utilisé/)
   })
 
   it('a un message par défaut', () => {

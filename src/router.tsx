@@ -1,6 +1,11 @@
 import { createHashRouter } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
+import { AccountPage } from './features/auth/AccountPage'
+import { RequireAuth } from './features/auth/guards'
+import { InvitationPage } from './features/auth/InvitationPage'
+import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/home/HomePage'
+import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -11,7 +16,30 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'plus', element: <MorePage /> },
-      // Modules à venir (étapes 2 bis à 6)
+      { path: 'calendrier', element: <CalendarSubscribePage /> },
+
+      // Comptes
+      { path: 'connexion', element: <LoginPage /> },
+      {
+        path: 'compte',
+        element: (
+          <RequireAuth>
+            <AccountPage />
+          </RequireAuth>
+        ),
+      },
+      { path: 'invitation/:token', element: <InvitationPage /> },
+
+      // Administration (chargée à la demande : les visiteurs ne la téléchargent pas)
+      { path: 'admin', lazy: () => import('./features/admin/AdminHome') },
+      { path: 'admin/matchs', lazy: () => import('./features/admin/MatchesAdminPage') },
+      { path: 'admin/matchs/nouveau', lazy: () => import('./features/admin/MatchFormPage') },
+      { path: 'admin/matchs/import', lazy: () => import('./features/admin/MatchImportPage') },
+      { path: 'admin/matchs/:id', lazy: () => import('./features/admin/MatchFormPage') },
+      { path: 'admin/equipes', lazy: () => import('./features/admin/TeamsPage') },
+      { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },
+
+      // Modules à venir
       { path: 'compo/*', element: <ComingSoonPage /> },
       { path: 'buvette/*', element: <ComingSoonPage /> },
       { path: 'carte/*', element: <ComingSoonPage /> },

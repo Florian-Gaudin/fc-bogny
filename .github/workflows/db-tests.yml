@@ -1,0 +1,27 @@
+name: Tests de sécurité de la base
+
+# Lance une base Supabase locale (Docker), applique toutes les migrations
+# puis exécute les tests pgTAP de supabase/tests/.
+on:
+  pull_request:
+    paths: ['supabase/**']
+  push:
+    branches: [main]
+    paths: ['supabase/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Démarrer la base locale
+        run: supabase db start
+      - name: Tests pgTAP
+        run: supabase test db

@@ -43,6 +43,24 @@ describe('format ICS', () => {
   })
 })
 
+describe('flux d’abonnement', () => {
+  it('nomme le calendrier et indique la fréquence de mise à jour', () => {
+    const ics = buildIcs([], new Date('2026-12-08T20:00:00Z'), { name: 'FC Bogny-sur-Meuse', refreshInterval: 'PT6H' })
+    expect(ics).toContain('X-WR-CALNAME:FC Bogny-sur-Meuse\r\n')
+    expect(ics).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT6H\r\n')
+  })
+
+  it('signale un match annulé et sa dernière modification', () => {
+    const ics = buildIcs(
+      [{ ...event, status: 'CANCELLED', lastModified: new Date('2026-12-10T08:00:00Z') }],
+      new Date('2026-12-10T09:00:00Z'),
+    )
+    expect(ics).toContain('STATUS:CANCELLED\r\n')
+    expect(ics).toContain('LAST-MODIFIED:20261210T080000Z\r\n')
+    expect(ics).toMatch(/SEQUENCE:\d+\r\n/)
+  })
+})
+
 describe('googleCalendarUrl', () => {
   it('pré-remplit l’événement Google Agenda', () => {
     const url = new URL(googleCalendarUrl(event))

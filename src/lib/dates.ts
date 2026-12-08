@@ -20,6 +20,61 @@ const isoDayFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
+const shortDayFormatter = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: TZ,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+})
+
+const partsFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: TZ,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function parisParts(date: Date) {
+  const parts = partsFormatter.formatToParts(date)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00'
+  return { year: get('year'), month: get('month'), day: get('day'), hour: get('hour'), minute: get('minute') }
+}
+
+/** Décalage de Paris par rapport à UTC, en minutes, à un instant donné (+60 l'hiver, +120 l'été). */
+export function parisOffsetMinutes(at: Date): number {
+  const p = parisParts(at)
+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute)
+  const atMinute = Math.floor(at.getTime() / 60_000) * 60_000
+  return Math.round((asUtc - atMinute) / 60_000)
+}
+
+/** « 2026-12-12 » + « 15:00 » (heure de Paris) → instant exact, quel que soit le fuseau du téléphone. */
+export function parisDateTimeToDate(date: string, time: string): Date {
+  const [y = NaN, m = NaN, d = NaN] = date.split('-').map(Number)
+  const [hh = NaN, mm = NaN] = time.split(':').map(Number)
+  const guess = Date.UTC(y, m - 1, d, hh, mm)
+  if (Number.isNaN(guess)) throw new RangeError('Date ou heure invalide')
+  const first = parisOffsetMinutes(new Date(guess))
+  let ts = guess - first * 60_000
+  const second = parisOffsetMinutes(new Date(ts))
+  if (second !== first) ts = guess - second * 60_000
+  return new Date(ts)
+}
+
+/** Instant → { date: « 2026-12-12 », time: « 15:00 » } en heure de Paris (pour les champs de formulaire). */
+export function toParisInputs(date: Date): { date: string; time: string } {
+  const p = parisParts(date)
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }
+}
+
+/** « sam. 12 déc. » */
+export function formatShortDay(date: Date): string {
+  return shortDayFormatter.format(date)
+}
+
 /** « samedi 12 décembre » */
 export function formatMatchDay(date: Date): string {
   return dayFormatter.format(date)

@@ -1,4 +1,43 @@
-import { calendarDaysBetween, countdownLabel, formatMatchDay, formatTime } from './dates'
+import {
+  calendarDaysBetween,
+  countdownLabel,
+  formatMatchDay,
+  formatShortDay,
+  formatTime,
+  parisDateTimeToDate,
+  parisOffsetMinutes,
+  toParisInputs,
+} from './dates'
+
+describe('heure de Paris dans les formulaires', () => {
+  it('connaît le décalage hiver / été', () => {
+    expect(parisOffsetMinutes(new Date('2026-12-12T14:00:00Z'))).toBe(60)
+    expect(parisOffsetMinutes(new Date('2027-07-01T14:00:00Z'))).toBe(120)
+  })
+
+  it('convertit une saisie d’hiver et d’été', () => {
+    expect(parisDateTimeToDate('2026-12-12', '15:00').toISOString()).toBe('2026-12-12T14:00:00.000Z')
+    expect(parisDateTimeToDate('2027-06-05', '15:00').toISOString()).toBe('2027-06-05T13:00:00.000Z')
+  })
+
+  it('gère les jours de changement d’heure', () => {
+    expect(parisDateTimeToDate('2027-03-28', '15:00').toISOString()).toBe('2027-03-28T13:00:00.000Z')
+    expect(parisDateTimeToDate('2026-10-25', '15:00').toISOString()).toBe('2026-10-25T14:00:00.000Z')
+  })
+
+  it('fait l’aller-retour avec les champs date et heure', () => {
+    expect(toParisInputs(new Date('2027-01-16T17:00:00Z'))).toEqual({ date: '2027-01-16', time: '18:00' })
+    expect(toParisInputs(parisDateTimeToDate('2027-04-03', '09:30'))).toEqual({ date: '2027-04-03', time: '09:30' })
+  })
+
+  it('refuse une saisie incomplète', () => {
+    expect(() => parisDateTimeToDate('', '15:00')).toThrow()
+  })
+
+  it('formate une date courte', () => {
+    expect(formatShortDay(new Date('2026-12-12T14:00:00Z'))).toBe('sam. 12 déc.')
+  })
+})
 
 const kickoff = new Date('2026-12-12T15:00:00+01:00') // samedi
 
