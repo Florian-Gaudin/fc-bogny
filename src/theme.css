@@ -1,0 +1,108 @@
+/* =============================================================================
+   Thème FC Bogny-sur-Meuse — tous les tokens visuels de l'app.
+   Les couleurs « marque » peuvent être remplacées en direct (réglages du club)
+   via style.setProperty sur :root.
+   ============================================================================= */
+
+:root {
+  /* --- Couleurs du club (relevées sur l'écusson) --- */
+  --club-red: #fd0100;          /* marque : grandes surfaces, décor */
+  --club-red-strong: #d90000;   /* boutons et texte blanc sur rouge (AA) */
+  --club-red-deep: #a80000;     /* survol, thème sombre */
+  --club-sky: #00b7f0;          /* secondaire : accents, badges, onglet actif (texte noir dessus) */
+  --club-ink: #181818;          /* noir écusson */
+  --club-white: #ffffff;
+
+  /* --- Rôles (thème clair) --- */
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef0f3;
+  --color-text: var(--club-ink);
+  --color-text-muted: #545a63;   /* 7:1 sur blanc */
+  --color-border: #dfe2e7;
+  --color-primary: var(--club-red-strong);
+  --color-primary-hover: var(--club-red-deep);
+  --color-on-primary: #ffffff;
+  --color-secondary: var(--club-sky);
+  --color-on-secondary: var(--club-ink);
+  --color-focus: #0069c2;
+  --color-success: #1d7a3a;
+  --color-danger: #b3261e;
+  --color-banner: var(--club-red-strong);
+  --color-on-banner: #ffffff;
+
+  /* --- Typographie --- */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;   /* corps : 17 px, lisible en plein soleil */
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --weight-regular: 450;
+  --weight-medium: 560;
+  --weight-bold: 720;
+  --weight-black: 850;
+
+  /* --- Espacements, formes, ombres --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(16 18 22 / 0.06), 0 1px 3px rgb(16 18 22 / 0.08);
+  --shadow-2: 0 4px 14px rgb(16 18 22 / 0.1);
+  --tap-min: 48px;
+  --content-max: 40rem;
+  --header-h: 56px;
+  --nav-h: 64px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #101113;
+    --color-surface: #1b1c1f;
+    --color-surface-2: #26282c;
+    --color-text: #f2f3f5;
+    --color-text-muted: #b4b9c1;
+    --color-border: #33363b;
+    --color-primary: var(--club-red-deep);
+    --color-primary-hover: #c20000;
+    --color-focus: #6cb8ff;
+    --color-success: #5cc77d;
+    --color-danger: #ff8a80;
+    --color-banner: var(--club-red-deep);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 4px 14px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #101113;
+  --color-surface: #1b1c1f;
+  --color-surface-2: #26282c;
+  --color-text: #f2f3f5;
+  --color-text-muted: #b4b9c1;
+  --color-border: #33363b;
+  --color-primary: var(--club-red-deep);
+  --color-primary-hover: #c20000;
+  --color-focus: #6cb8ff;
+  --color-success: #5cc77d;
+  --color-danger: #ff8a80;
+  --color-banner: var(--club-red-deep);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
