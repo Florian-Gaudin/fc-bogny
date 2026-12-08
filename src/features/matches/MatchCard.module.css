@@ -1,68 +1,3 @@
-.card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
-}
-
-.title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-}
-
-.skeleton {
-  height: 168px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-border) 50%, var(--color-surface-2) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite linear;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.state {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-  color: var(--color-text-muted);
-}
-
-.retry,
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--tap-min);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-  font-weight: var(--weight-bold);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.retry {
-  border: 0;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.retry:hover {
-  background: var(--color-primary-hover);
-}
-
 .details {
   display: grid;
   gap: var(--space-3);
@@ -148,18 +83,64 @@
   text-transform: uppercase;
 }
 
+/* Une ligne d'actions compactes : Maps · Waze · Agenda */
 .actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   gap: var(--space-2);
 }
 
-.action {
+.action,
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.action:hover {
+.action {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+}
+
+.action[aria-expanded='true'] {
+  border-color: var(--club-sky);
+  box-shadow: inset 0 0 0 1px var(--club-sky);
+}
+
+.action:hover,
+.option:hover {
   border-color: var(--color-text-muted);
+}
+
+/* Le menu de l'agenda s'ouvre sous la ligne d'actions, sur toute la largeur */
+.calendar {
+  display: contents;
+}
+
+.calendarOptions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+
+.option {
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 2px solid var(--club-sky);
 }

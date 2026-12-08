@@ -15,6 +15,10 @@
 | Prochain match | Pas de liste locale : Supabase est branché dès le début, les matchs viennent de la base (mis en cache pour l'affichage hors ligne). |
 | Invitations | Président : tous les rôles. Dirigeants : joueurs et supporters. |
 | Accès de Claude à la base | Serveur MCP Supabase limité au projet du club ; migrations aussi versionnées dans `supabase/migrations/`. |
+| Source du calendrier | Pas d'API FFF publique : l'API utilisée par fff.fr (`api-dofa.fff.fr`) n'est ni documentée ni ouverte (refus 403 aux appels extérieurs). Pas d'aspiration de données. → Saisie par les dirigeants + **import CSV de la saison**. Synchronisation automatique seulement si le club obtient un accès officiel (FFF / Ligue Grand Est). |
+| Accueil | Carrousel des prochains matchs (jusqu'à 6, toutes équipes), titre au pluriel s'il y en a plusieurs ; boutons Maps · Waze · Agenda. |
+| Agenda | Par match : lien Google Agenda + fichier .ics (iPhone, Outlook). Option proposée : abonnement au calendrier du club (flux .ics via une Edge Function), mis à jour automatiquement. |
+| Admin (étape 2 ter) | Création / modification / annulation de matchs (formulaire pré-rempli), création et gestion des équipes, import CSV. |
 
 ### Ordre des étapes ajusté
 
@@ -23,7 +27,7 @@ Supabase étant branché tout de suite, un **socle Supabase minimal** arrive tô
 1. Plan ✔
 2. Socle front (Vite, thème, accueil, déploiement Pages) **+ client Supabase et tables `club_settings`, `teams`, `matches`** (lecture publique)
 2 bis. Installation sur téléphone (PWA complète)
-2 ter. **Connexion par code e-mail, profils, rôles, invitations** (+ tests RLS de base) et saisie des matchs par les dirigeants → l'accueil affiche le vrai prochain match
+2 ter. **Connexion par code e-mail, profils, rôles, invitations** (+ tests RLS de base), **gestion des équipes et des matchs** par les dirigeants (formulaire + import CSV) → l'accueil affiche les vrais prochains matchs
 3. Logo et couleurs (stockés dans Supabase, repli local hors ligne)
 4. Tableau tactique (hors ligne, sans compte)
 5. Buvette (hors ligne, sans compte)

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { IdentityBanner } from './IdentityBanner'
 import { ModuleTiles } from './ModuleTiles'
-import { NextMatchCard } from './NextMatchCard'
+import { UpcomingMatches } from './UpcomingMatches'
 import { useClubIdentity } from '../club/api'
 import styles from './HomePage.module.css'
 
@@ -14,7 +14,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <IdentityBanner />
-      <NextMatchCard />
+      <UpcomingMatches />
       <ModuleTiles />
     </div>
   )
