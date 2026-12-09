@@ -42,14 +42,22 @@ export async function fetchFffTeams(clubNo: number): Promise<FffTeam[]> {
   return (await getJsonList(fffTeamsUrl(clubNo))).filter(isFffTeam)
 }
 
-/** Fenêtre de synchronisation : depuis le début de la saison (historique, scores) jusqu'à 4 mois en avant. */
-export function syncWindow(now = new Date()): { after: string; before: string } {
-  const start = Number(seasonFor(now).slice(0, 4))
-  const before = toParisInputs(new Date(now.getTime() + 120 * 86_400_000)).date
-  return { after: `${start}-07-01`, before }
+export type SyncScope = 'saison' | 'recent'
+
+/**
+ * Fenêtre de synchronisation.
+ * - « saison » (manuel) : depuis le 1er juillet, pour tout l'historique, jusqu'à 4 mois en avant ;
+ * - « recent » (automatique) : 3 semaines en arrière (scores) et 2 mois en avant — rapide, même sur téléphone.
+ */
+export function syncWindow(now = new Date(), scope: SyncScope = 'saison'): { after: string; before: string } {
+  const day = (offsetDays: number) => toParisInputs(new Date(now.getTime() + offsetDays * 86_400_000)).date
+  if (scope === 'recent') return { after: day(-21), before: day(60) }
+  return { after: `${Number(seasonFor(now).slice(0, 4))}-07-01`, before: day(120) }
 }
 
 const MAX_PAGES = 25
+/** Compétitions interrogées en même temps. */
+const PARALLEL = 3
 
 export async function fetchFffMatches(
   competitions: number[],
@@ -58,14 +66,18 @@ export async function fetchFffMatches(
 ): Promise<FffMatch[]> {
   const all: FffMatch[] = []
   let done = 0
-  for (const cp of competitions) {
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      const items = await getJsonList(fffMatchesUrl(cp, window.after, window.before, page))
-      all.push(...items.filter(isFffMatch))
-      if (items.length < FFF_PAGE_SIZE) break
+  const queue = [...competitions]
+  async function worker() {
+    for (let cp = queue.shift(); cp !== undefined; cp = queue.shift()) {
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const items = await getJsonList(fffMatchesUrl(cp, window.after, window.before, page))
+        all.push(...items.filter(isFffMatch))
+        if (items.length < FFF_PAGE_SIZE) break
+      }
+      onProgress?.(++done, competitions.length)
     }
-    onProgress?.(++done, competitions.length)
   }
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, competitions.length) }, worker))
   return all
 }
 

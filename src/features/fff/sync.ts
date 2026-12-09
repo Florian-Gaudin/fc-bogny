@@ -4,7 +4,7 @@
 import type { Json } from '../../lib/database.types'
 import { supabase } from '../../lib/supabase'
 import { fetchAllMatches, fetchTeams, type Team } from '../admin/api'
-import { fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, syncWindow } from './api'
+import { fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, syncWindow, type SyncScope } from './api'
 import {
   activeCompetitions,
   championshipOf,
@@ -37,10 +37,11 @@ export async function computeMatchPlan(
   fffTeams: FffTeam[],
   teams: Team[],
   existing: ExistingMatch[],
+  scope: SyncScope = 'saison',
   onProgress?: (done: number, total: number) => void,
 ): Promise<SyncPlan> {
   const competitions = activeCompetitions(linkedFffTeams(fffTeams, teams)).map((c) => c.cp_no)
-  const matches = await fetchFffMatches(competitions, syncWindow(), onProgress)
+  const matches = await fetchFffMatches(competitions, syncWindow(new Date(), scope), onProgress)
   const teamIdByKey = new Map(teams.filter((t) => t.fff_key).map((t) => [t.fff_key as string, t.id]))
   const incoming = matches.map((m) => toIncoming(m, club, teamIdByKey)).filter((m) => m !== null)
   return planSync(incoming, existing)
@@ -123,7 +124,7 @@ export async function runAutoSync(): Promise<{ created: number; updated: number;
   try {
     const fffTeams = await fetchFffTeams(club)
     const existing = await fetchAllMatches()
-    const plan = await computeMatchPlan(club, fffTeams, teams, existing)
+    const plan = await computeMatchPlan(club, fffTeams, teams, existing, 'recent')
     const { created, updated } = await applyMatchPlan(plan)
     const standings = await refreshStandings(club, fffTeams, teams)
     await recordRun({ automatic: true, created_count: created, updated_count: updated, standings_count: standings })

@@ -309,3 +309,12 @@ describe('classements', () => {
     expect(ordinal(6)).toBe('6e')
   })
 })
+
+describe('fenêtre de synchronisation', () => {
+  it('prend toute la saison en manuel et la période utile en automatique', async () => {
+    const { syncWindow } = await import('./api')
+    const now = new Date('2026-12-09T10:00:00+01:00')
+    expect(syncWindow(now)).toEqual({ after: '2026-07-01', before: '2027-04-08' })
+    expect(syncWindow(now, 'recent')).toEqual({ after: '2026-11-18', before: '2027-02-07' })
+  })
+})
