@@ -5,6 +5,9 @@ import { RequireAuth } from './features/auth/guards'
 import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/home/HomePage'
+import { CashierPage } from './features/buvette/CashierPage'
+import { ProductsPage } from './features/buvette/ProductsPage'
+import { ReportPage } from './features/buvette/ReportPage'
 import { InstallPage } from './features/install/InstallPage'
 import { BoardPage, ClubBoardPage } from './features/tactics/BoardPage'
 import { LineupsPage } from './features/tactics/LineupsPage'
@@ -28,6 +31,11 @@ export const router = createHashRouter([
       { path: 'classements', element: <StandingsPage /> },
       { path: 'matchs', element: <MatchesPage /> },
       { path: 'installer', element: <InstallPage /> },
+
+      // Buvette : sur l'appareil, sans compte ni réseau
+      { path: 'buvette', element: <CashierPage /> },
+      { path: 'buvette/bilan', element: <ReportPage /> },
+      { path: 'buvette/produits', element: <ProductsPage /> },
 
       // Tableau tactique : sur l'appareil, sans compte ni réseau
       { path: 'compo', element: <LineupsPage /> },
@@ -60,7 +68,6 @@ export const router = createHashRouter([
       { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },
 
       // Modules à venir
-      { path: 'buvette/*', element: <ComingSoonPage /> },
       { path: 'carte/*', element: <ComingSoonPage /> },
       { path: 'reglages', lazy: () => import('./features/club/SettingsPage') },
       { path: '*', element: <NotFoundPage /> },
