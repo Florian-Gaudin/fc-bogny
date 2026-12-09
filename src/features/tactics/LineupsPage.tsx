@@ -8,7 +8,7 @@ import { formatShortDay } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
 import { useClubIdentity } from '../club/api'
 import { createClubLineup, useClubLineups, useClubTactics, useManagedTeams } from './clubApi'
-import { createLineup, newId, type Format, type Lineup } from './logic'
+import { createLineup, duplicateLineup, newId, type Format, type Lineup } from './logic'
 import { useLineups, useSaveLineup, useSaveSquad, useSquads } from './store'
 import styles from './Tactics.module.css'
 
@@ -50,6 +50,7 @@ function ClubLineups() {
   const lineups = useClubLineups()
   const [teamId, setTeamId] = useState('')
   const [format, setFormat] = useState<Format | null>(null)
+  const [sourceId, setSourceId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -61,13 +62,16 @@ function ClubLineups() {
   }
   const team = teamList.find((t) => String(t.id) === teamId) ?? teamList[0]!
   const chosenFormat = format ?? team.format
+  const teamLineups = (lineups.data ?? []).filter((l) => l.squadId === String(team.id))
+  const source = pickSource(teamLineups, sourceId)
 
   async function start(e: FormEvent) {
     e.preventDefault()
     setBusy(true)
     setError(null)
     try {
-      const draft = createLineup(String(team.id), chosenFormat, `Compo du ${formatShortDay(new Date())}`)
+      const name = `Compo du ${formatShortDay(new Date())}`
+      const draft = source ? duplicateLineup(source, name) : createLineup(String(team.id), chosenFormat, name)
       const id = await createClubLineup(draft)
       await queryClient.invalidateQueries({ queryKey: ['tactics', 'club', 'lineups'] })
       void navigate(`/compo/club/${id}`)
@@ -89,6 +93,7 @@ function ClubLineups() {
                 onChange={(e) => {
                   setTeamId(e.target.value)
                   setFormat(null)
+                  setSourceId(null)
                 }}
               >
                 {teamList.map((t) => (
@@ -99,7 +104,8 @@ function ClubLineups() {
               </Select>
             )}
           </Field>
-          <FormatChoice value={chosenFormat} onChange={setFormat} />
+          <SourceChoice lineups={teamLineups} value={source?.id ?? EMPTY} onChange={setSourceId} />
+          {!source && <FormatChoice value={chosenFormat} onChange={setFormat} />}
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" block loading={busy}>
             <Plus size={20} aria-hidden="true" />
@@ -141,6 +147,34 @@ function ClubLineups() {
         </ul>
       </section>
     </>
+  )
+}
+
+const EMPTY = '__vide__'
+
+/** Compo de départ : la favorite la plus récente si l'on n'a rien choisi, sinon celle choisie (ou aucune). */
+function pickSource<T extends Lineup>(lineups: T[], sourceId: string | null): T | undefined {
+  if (sourceId === EMPTY) return undefined
+  if (sourceId === null) return lineups.find((l) => l.favorite)
+  return lineups.find((l) => l.id === sourceId)
+}
+
+function SourceChoice({ lineups, value, onChange }: { lineups: Lineup[]; value: string; onChange: (id: string) => void }) {
+  if (lineups.length === 0) return null
+  return (
+    <Field label="Partir de" hint="Reprend les joueurs, le banc et les notes. Mets une compo en favori pour la retrouver en premier.">
+      {(a) => (
+        <Select {...a} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value={EMPTY}>Une compo vide</option>
+          {lineups.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.favorite ? '★ ' : ''}
+              {l.matchLabel || l.name} ({l.formation})
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
   )
 }
 
@@ -192,10 +226,13 @@ function LocalLineups() {
   const [squadId, setSquadId] = useState<string>('')
   const [newSquadName, setNewSquadName] = useState('')
   const [format, setFormat] = useState<Format>(11)
+  const [sourceId, setSourceId] = useState<string | null>(null)
 
   if (lineups.isPending || squads.isPending) return <Spinner />
   const squadList = squads.data ?? []
   const chosen = squadId || squadList[0]?.id || NEW_SQUAD
+  const squadLineups = (lineups.data ?? []).filter((l) => l.squadId === chosen)
+  const source = pickSource(squadLineups, sourceId)
   const squadName = (id: string) => squadList.find((s) => s.id === id)?.name ?? '?'
 
   async function start(e: FormEvent) {
@@ -205,7 +242,8 @@ function LocalLineups() {
       id = newId()
       await saveSquad.mutateAsync({ id, name: newSquadName.trim() || club.firstTeamName, players: [], updatedAt: 0 })
     }
-    const lineup = createLineup(id, format, `Compo du ${formatShortDay(new Date())}`)
+    const name = `Compo du ${formatShortDay(new Date())}`
+    const lineup = source ? duplicateLineup(source, name) : createLineup(id, format, name)
     await saveLineup.mutateAsync(lineup)
     void navigate(`/compo/${lineup.id}`)
   }
@@ -216,7 +254,14 @@ function LocalLineups() {
         <form className={styles.form} onSubmit={(e) => void start(e)}>
           <Field label="Effectif">
             {(a) => (
-              <Select {...a} value={chosen} onChange={(e) => setSquadId(e.target.value)}>
+              <Select
+                {...a}
+                value={chosen}
+                onChange={(e) => {
+                  setSquadId(e.target.value)
+                  setSourceId(null)
+                }}
+              >
                 {squadList.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.players.length} joueurs)
@@ -231,7 +276,8 @@ function LocalLineups() {
               {(a) => <Input {...a} value={newSquadName} maxLength={40} placeholder={club.firstTeamName} onChange={(e) => setNewSquadName(e.target.value)} />}
             </Field>
           )}
-          <FormatChoice value={format} onChange={setFormat} />
+          <SourceChoice lineups={squadLineups} value={source?.id ?? EMPTY} onChange={setSourceId} />
+          {!source && <FormatChoice value={format} onChange={setFormat} />}
           <Button type="submit" block loading={saveLineup.isPending || saveSquad.isPending}>
             <Plus size={20} aria-hidden="true" />
             Créer la compo

@@ -130,6 +130,23 @@ export function createLineup(squadId: string, format: Format = 11, name = 'Nouve
   }
 }
 
+/**
+ * Repart d'une compo pour un autre match : mêmes places, banc, capitaine et notes,
+ * mais sans le titre du match précédent ni le favori.
+ */
+export function duplicateLineup(source: Lineup, name: string): Lineup {
+  return {
+    ...source,
+    id: newId(),
+    name,
+    slots: source.slots.map((s) => ({ ...s })),
+    bench: [...source.bench],
+    matchLabel: '',
+    favorite: false,
+    updatedAt: Date.now(),
+  }
+}
+
 /** Favorites d'abord, puis les plus récentes. */
 export function sortLineups<T extends Pick<Lineup, 'favorite' | 'updatedAt'>>(list: T[]): T[] {
   return [...list].sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.updatedAt - a.updatedAt)

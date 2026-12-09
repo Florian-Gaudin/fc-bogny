@@ -57,7 +57,15 @@ export function useManagedTeams() {
 
 type LineupRow = Tables<'lineups'>
 
-export function rowToLineup(row: LineupRow): Lineup {
+/** Avec les favoris du compte (la base ne renvoie que les siens). */
+const LINEUP_COLUMNS = 'id, team_id, name, format, formation, slots, bench, captain_id, match_label, notes, updated_at, favorites:lineup_favorites(profile_id)'
+
+type LineupFields = Pick<
+  LineupRow,
+  'id' | 'team_id' | 'name' | 'format' | 'formation' | 'slots' | 'bench' | 'captain_id' | 'match_label' | 'notes' | 'updated_at'
+> & { favorites?: unknown[] | null }
+
+export function rowToLineup(row: LineupFields): Lineup {
   const format = asFormat(row.format)
   return {
     id: row.id,
@@ -70,7 +78,7 @@ export function rowToLineup(row: LineupRow): Lineup {
     captainId: row.captain_id,
     matchLabel: row.match_label,
     notes: row.notes,
-    favorite: row.is_favorite,
+    favorite: (row.favorites?.length ?? 0) > 0,
     updatedAt: Date.parse(row.updated_at) || 0,
   }
 }
@@ -86,7 +94,6 @@ function lineupToRow(l: Lineup) {
     captain_id: l.captainId,
     match_label: l.matchLabel.slice(0, 80),
     notes: l.notes.slice(0, 2000),
-    is_favorite: l.favorite,
   }
 }
 
@@ -96,7 +103,10 @@ export function useClubLineups() {
     queryKey: ['tactics', 'club', 'lineups'],
     enabled,
     queryFn: async (): Promise<(Lineup & { teamName: string })[]> => {
-      const { data, error } = await client().from('lineups').select('*, team:teams(name)').order('updated_at', { ascending: false })
+      const { data, error } = await client()
+        .from('lineups')
+        .select(`${LINEUP_COLUMNS}, team:teams(name)`)
+        .order('updated_at', { ascending: false })
       if (error) throw error
       return sortLineups(data.map((row) => ({ ...rowToLineup(row), teamName: row.team?.name ?? '' })))
     },
@@ -120,9 +130,17 @@ export async function deleteClubLineup(id: string): Promise<void> {
 }
 
 export async function fetchClubLineup(id: string): Promise<Lineup | null> {
-  const { data, error } = await client().from('lineups').select('*').eq('id', id).maybeSingle()
+  const { data, error } = await client().from('lineups').select(LINEUP_COLUMNS).eq('id', id).maybeSingle()
   if (error) throw error
   return data ? rowToLineup(data) : null
+}
+
+/** Favori propre au compte connecté. */
+export async function setClubFavorite(lineupId: string, favorite: boolean): Promise<void> {
+  const { error } = favorite
+    ? await client().from('lineup_favorites').upsert({ lineup_id: lineupId }, { ignoreDuplicates: true })
+    : await client().from('lineup_favorites').delete().eq('lineup_id', lineupId)
+  if (error) throw error
 }
 
 /** Effectif d'une équipe (vide s'il n'a jamais été saisi). */

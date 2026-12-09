@@ -173,6 +173,40 @@ export type Database = {
           },
         ]
       }
+      lineup_favorites: {
+        Row: {
+          created_at: string
+          lineup_id: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          lineup_id: string
+          profile_id?: string
+        }
+        Update: {
+          created_at?: string
+          lineup_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lineup_favorites_lineup_id_fkey"
+            columns: ["lineup_id"]
+            isOneToOne: false
+            referencedRelation: "lineups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lineup_favorites_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lineups: {
         Row: {
           bench: NonNullable<Json>

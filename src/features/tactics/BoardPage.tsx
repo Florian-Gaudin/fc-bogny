@@ -3,9 +3,18 @@ import { useParams } from 'react-router'
 import { Notice, Page, PageHeader, Spinner } from '../../components/ui'
 import { friendlyError } from '../../lib/errors'
 import { Board } from './Board'
-import { deleteClubLineup, fetchClubLineup, fetchRoster, saveClubLineup, saveRoster, useManagedTeams } from './clubApi'
+import {
+  createClubLineup,
+  deleteClubLineup,
+  fetchClubLineup,
+  fetchRoster,
+  saveClubLineup,
+  saveRoster,
+  setClubFavorite,
+  useManagedTeams,
+} from './clubApi'
 import { pruneLineup } from './logic'
-import { putLineup, putSquad, removeLineup, useLineups, useSquads } from './store'
+import { putLineup, putSquad, removeLineup, setLocalFavorite, useLineups, useSquads } from './store'
 
 const BACK = { to: '/compo', label: 'Compos' }
 
@@ -39,6 +48,8 @@ export function BoardPage() {
       squadLink={`/compo/effectif/${squad.id}`}
       persist={(l) => putLineup(l).then(refresh)}
       persistSquad={(s) => putSquad(s).then(refresh)}
+      persistFavorite={(f) => setLocalFavorite(lineup.id, f).then(refresh)}
+      duplicate={(copy) => putLineup(copy).then(refresh).then(() => `/compo/${copy.id}`)}
       remove={() => removeLineup(lineup.id).then(refresh)}
     />
   )
@@ -86,6 +97,14 @@ export function ClubBoardPage() {
       squadLink={`/compo/equipe/${squad.id}`}
       persist={(l) => saveClubLineup(l).then(refresh)}
       persistSquad={saveRoster}
+      persistFavorite={(f) => setClubFavorite(lineup.id, f).then(refresh)}
+      duplicate={(copy) =>
+        createClubLineup(copy)
+          .then(async (newId) => {
+            await refresh()
+            return `/compo/club/${newId}`
+          })
+      }
       remove={() => deleteClubLineup(lineup.id).then(refresh)}
     />
   )

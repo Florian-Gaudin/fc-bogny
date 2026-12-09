@@ -5,6 +5,7 @@ import {
   assignPlayer,
   clampPosition,
   createLineup,
+  duplicateLineup,
   formationSlots,
   moveSlot,
   parsePlayerLines,
@@ -137,5 +138,28 @@ describe('liste des compos', () => {
       { id: 'c', favorite: false, updatedAt: 5 },
     ])
     expect(list.map((l) => l.id)).toEqual(['b', 'c', 'a'])
+  })
+
+  it('duplique une compo pour le match suivant', () => {
+    const source = {
+      ...toggleCaptain(addToBench(assignPlayer(createLineup('s1'), 0, 'p1'), 'p2'), 'p1'),
+      matchLabel: 'Bogny – Revin',
+      notes: 'Marquage individuel',
+      favorite: true,
+    }
+    const copy = duplicateLineup(source, 'Compo du sam. 14 déc.')
+    expect(copy.id).not.toBe(source.id)
+    expect(copy.name).toBe('Compo du sam. 14 déc.')
+    expect(copy.slots[0]?.playerId).toBe('p1')
+    expect(copy.bench).toEqual(['p2'])
+    expect(copy.captainId).toBe('p1')
+    expect(copy.notes).toBe('Marquage individuel')
+    expect(copy.matchLabel).toBe('')
+    expect(copy.favorite).toBe(false)
+    // La copie ne partage rien avec l'original
+    copy.slots[0]!.playerId = null
+    copy.bench.push('p3')
+    expect(source.slots[0]?.playerId).toBe('p1')
+    expect(source.bench).toEqual(['p2'])
   })
 })

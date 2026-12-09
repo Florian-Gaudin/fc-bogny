@@ -1,7 +1,7 @@
 /**
  * Tableau tactique : tout est enregistré sur l'appareil (IndexedDB), sans compte ni réseau.
  */
-import { createStore, get, set } from 'idb-keyval'
+import { createStore, get, set, update } from 'idb-keyval'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { sortLineups, type Format, type Lineup, type Player, type Slot, type Squad } from './logic'
 
@@ -69,10 +69,23 @@ export async function removeSquad(id: string): Promise<void> {
   await set(LINEUPS, (await loadLineups()).filter((l) => l.squadId !== id), db)
 }
 
-export async function putLineup(lineup: Lineup): Promise<void> {
-  const list = await loadLineups()
+// Lecture et écriture en une seule transaction : deux enregistrements rapprochés ne s'écrasent pas
+function updateLineups(fn: (list: Lineup[]) => Lineup[]): Promise<void> {
+  return update<unknown>(
+    LINEUPS,
+    (raw) => fn(Array.isArray(raw) ? raw.map(asLineup).filter((l): l is Lineup => l !== null) : []),
+    db,
+  )
+}
+
+export function putLineup(lineup: Lineup): Promise<void> {
   const next = { ...lineup, updatedAt: Date.now() }
-  await set(LINEUPS, list.some((l) => l.id === lineup.id) ? list.map((l) => (l.id === lineup.id ? next : l)) : [next, ...list], db)
+  return updateLineups((list) => (list.some((l) => l.id === lineup.id) ? list.map((l) => (l.id === lineup.id ? next : l)) : [next, ...list]))
+}
+
+/** Favori d'une compo du téléphone (sans changer sa date de modification). */
+export function setLocalFavorite(id: string, favorite: boolean): Promise<void> {
+  return updateLineups((list) => list.map((l) => (l.id === id ? { ...l, favorite } : l)))
 }
 
 export async function removeLineup(id: string): Promise<void> {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Check, CloudOff, Download, LayoutGrid, Plus, Share2, Star, Trash2, Users, X } from 'lucide-react'
+import { Check, CloudOff, Copy, Download, LayoutGrid, Plus, Share2, Star, Trash2, Users, X } from 'lucide-react'
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Segmented, Select, TextArea } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
 import { CLUB_ASSETS } from '../../config/club'
@@ -15,6 +15,7 @@ import {
   applyFormation,
   assignPlayer,
   clearSlot,
+  duplicateLineup,
   moveSlot,
   newId,
   removeFromBench,
@@ -37,13 +38,28 @@ export interface BoardProps {
   squadLink: string
   persist: (lineup: Lineup) => Promise<void>
   persistSquad: (squad: Squad) => Promise<void>
+  /** Favori propre à la personne : enregistré à part de la compo. */
+  persistFavorite: (favorite: boolean) => Promise<void>
+  /** Crée une copie et renvoie l'adresse où l'ouvrir. */
+  duplicate: (copy: Lineup) => Promise<string>
   remove: () => Promise<void>
 }
 
 type SaveState = 'saved' | 'saving' | 'error'
 
 /** Tableau tactique : le même pour les compos du club et celles du téléphone. */
-export function Board({ initial, squad: initialSquad, shared, backTo, squadLink, persist, persistSquad, remove }: BoardProps) {
+export function Board({
+  initial,
+  squad: initialSquad,
+  shared,
+  backTo,
+  squadLink,
+  persist,
+  persistSquad,
+  persistFavorite,
+  duplicate,
+  remove,
+}: BoardProps) {
   const club = useClubIdentity()
   const navigate = useNavigate()
   const upcoming = useAllUpcomingMatches()
@@ -54,6 +70,11 @@ export function Board({ initial, squad: initialSquad, shared, backTo, squadLink,
   const [message, setMessage] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('saved')
+  const [favorite, setFavorite] = useState(initial.favorite)
+  const [duplicating, setDuplicating] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  // Lu au moment d'enregistrer la compo, pour ne pas écraser un favori changé entre-temps
+  const favoriteRef = useRef(initial.favorite)
 
   const players = useMemo(() => new Map(squad.players.map((p) => [p.id, p])), [squad.players])
 
@@ -70,7 +91,7 @@ export function Board({ initial, squad: initialSquad, shared, backTo, squadLink,
     }
     setSaveState('saving')
     const t = setTimeout(() => {
-      persistRef.current(lineup).then(
+      persistRef.current({ ...lineup, favorite: favoriteRef.current }).then(
         () => setSaveState('saved'),
         () => setSaveState('error'),
       )
@@ -80,6 +101,30 @@ export function Board({ initial, squad: initialSquad, shared, backTo, squadLink,
 
   const update = (fn: (l: Lineup) => Lineup) => setLineup((l) => fn(l))
   const placed = lineup.slots.filter((s) => s.playerId).length
+
+  function toggleFavorite() {
+    const next = !favorite
+    setActionError(null)
+    setFavorite(next)
+    favoriteRef.current = next
+    persistFavorite(next).catch(() => {
+      setFavorite(!next)
+      favoriteRef.current = !next
+      setActionError('Le favori n’a pas pu être enregistré. Vérifie le réseau.')
+    })
+  }
+
+  async function makeCopy() {
+    setDuplicating(true)
+    setActionError(null)
+    try {
+      const to = await duplicate(duplicateLineup(lineup, `Compo du ${formatShortDay(new Date())}`))
+      void navigate(to)
+    } catch {
+      setActionError('La copie n’a pas pu être créée. Vérifie le réseau.')
+      setDuplicating(false)
+    }
+  }
 
   function pick(playerId: string) {
     if (!target) return
@@ -131,15 +176,16 @@ export function Board({ initial, squad: initialSquad, shared, backTo, squadLink,
       <PageHeader title={lineup.name} subtitle={`${squad.name} · ${lineup.formation} · ${placed}/${lineup.slots.length} placés`} back={backTo} />
 
       <div className={styles.statusRow}>
-        <Button
-          small
-          variant={lineup.favorite ? 'primary' : 'secondary'}
-          aria-pressed={lineup.favorite}
-          onClick={() => update((l) => ({ ...l, favorite: !l.favorite }))}
-        >
-          <Star size={18} aria-hidden="true" fill={lineup.favorite ? 'currentColor' : 'none'} />
-          {lineup.favorite ? 'Favorite' : 'Mettre en favori'}
-        </Button>
+        <div className={styles.statusActions}>
+          <Button small variant={favorite ? 'primary' : 'secondary'} aria-pressed={favorite} onClick={toggleFavorite}>
+            <Star size={18} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+            {favorite ? 'Favorite' : 'Favori'}
+          </Button>
+          <Button small variant="secondary" loading={duplicating} onClick={() => void makeCopy()}>
+            <Copy size={18} aria-hidden="true" />
+            Dupliquer
+          </Button>
+        </div>
         <span className={styles.saveState} role="status">
           {saveState === 'error' ? (
             <>
@@ -154,6 +200,7 @@ export function Board({ initial, squad: initialSquad, shared, backTo, squadLink,
           )}
         </span>
       </div>
+      {actionError && <Notice tone="error">{actionError}</Notice>}
 
       <div className={styles.toolbar}>
         <Segmented<'11' | '8'>

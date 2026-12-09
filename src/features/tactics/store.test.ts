@@ -1,6 +1,6 @@
 import { createStore, set } from 'idb-keyval'
 import { createLineup } from './logic'
-import { loadLineups, loadSquads, putLineup, putSquad, removeSquad } from './store'
+import { loadLineups, loadSquads, putLineup, putSquad, removeSquad, setLocalFavorite } from './store'
 
 describe('enregistrement sur l’appareil', () => {
   it('garde effectifs et compos, et supprime les compos d’un effectif supprimé', async () => {
@@ -15,6 +15,15 @@ describe('enregistrement sur l’appareil', () => {
     await removeSquad('s2')
     expect((await loadSquads()).map((s) => s.name)).toEqual(['Seniors A'])
     expect((await loadLineups()).map((l) => l.name)).toEqual(['Samedi'])
+  })
+
+  it('garde le favori quand la compo et le favori s’enregistrent en même temps', async () => {
+    const lineup = { ...createLineup('s1'), name: 'Dimanche' }
+    await putLineup(lineup)
+    await Promise.all([putLineup({ ...lineup, notes: 'Pressing haut', favorite: true }), setLocalFavorite(lineup.id, true)])
+    const saved = (await loadLineups()).find((l) => l.id === lineup.id)
+    expect(saved?.favorite).toBe(true)
+    expect(saved?.notes).toBe('Pressing haut')
   })
 
   it('ignore les données abîmées au lieu de planter', async () => {
