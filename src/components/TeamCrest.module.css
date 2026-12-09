@@ -1,0 +1,42 @@
+.crest {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.08), 0 8px 20px rgb(0 0 0 / 0.28);
+}
+
+.img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+
+.initials {
+  background: #f1f1ee;
+  color: var(--club-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.initials > * {
+  grid-area: 1 / 1;
+}
+
+.shield {
+  width: 68%;
+  height: 68%;
+  fill: #cfcfca;
+}
+
+.letters {
+  margin-top: -6%;
+  color: var(--club-ink);
+}
+
+.small {
+  box-shadow: 0 0 0 1px var(--color-border);
+}

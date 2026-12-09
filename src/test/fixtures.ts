@@ -8,6 +8,7 @@ export const sampleMatch: MatchWithTeam = {
   season: '2026-2027',
   competition: 'R1 Grand-Est',
   opponent: 'US Revin',
+  opponent_logo: null,
   is_home: true,
   meeting_at: '2026-12-12T12:45:00Z',
   kickoff_at: '2026-12-12T14:00:00Z',

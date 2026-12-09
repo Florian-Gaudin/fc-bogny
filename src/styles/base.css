@@ -37,6 +37,12 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Chiffres « tableau d'affichage » : heures, scores, points */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
 img,
 svg {
   display: block;

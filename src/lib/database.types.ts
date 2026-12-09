@@ -185,6 +185,7 @@ export type Database = {
           kickoff_at: string
           meeting_at: string | null
           opponent: string
+          opponent_logo: string | null
           score_against: number | null
           score_for: number | null
           scorers: string | null
@@ -207,6 +208,7 @@ export type Database = {
           kickoff_at: string
           meeting_at?: string | null
           opponent: string
+          opponent_logo?: string | null
           score_against?: number | null
           score_for?: number | null
           scorers?: string | null
@@ -228,6 +230,7 @@ export type Database = {
           kickoff_at?: string
           meeting_at?: string | null
           opponent?: string
+          opponent_logo?: string | null
           score_against?: number | null
           score_for?: number | null
           scorers?: string | null

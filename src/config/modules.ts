@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardList, Coffee, IdCard, Palette, Smartphone, Trophy } from 'lucide-react'
+import { CalendarCheck, ClipboardList, Coffee, IdCard, Palette, Smartphone, Trophy } from 'lucide-react'
 
 export interface AppModule {
   path: string
@@ -13,6 +13,7 @@ export interface AppModule {
 /** Modules affichés en tuiles sur l'accueil et dans « Plus », dans cet ordre. */
 export const MODULES: AppModule[] = [
   { path: '/classements', label: 'Classements', description: 'Toutes les équipes', icon: Trophy, ready: true },
+  { path: '/calendrier', label: 'Calendrier', description: 'Les matchs dans ton agenda', icon: CalendarCheck, ready: true },
   { path: '/compo', label: 'Compo', description: 'Tableau tactique', icon: ClipboardList, ready: false },
   { path: '/buvette', label: 'Buvette', description: 'Caisse et bilan', icon: Coffee, ready: false },
   { path: '/carte', label: 'Ma carte', description: 'Carte de membre', icon: IdCard, ready: false },

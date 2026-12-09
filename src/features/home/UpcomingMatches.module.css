@@ -1,3 +1,4 @@
+/* Sur le bandeau noir de l'accueil */
 .section {
   display: grid;
   gap: var(--space-3);
@@ -13,11 +14,7 @@
 }
 
 .title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
+  color: var(--on-night);
 }
 
 .controls {
@@ -28,34 +25,44 @@
 
 .counter {
   margin-right: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
+  color: var(--on-night-muted);
 }
 
 .arrow {
   display: grid;
   place-items: center;
-  width: var(--tap-min);
-  height: var(--tap-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--night-line);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--on-night);
   cursor: pointer;
 }
 
+.arrow:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
 .arrow:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
+/* Carte d'attente, d'erreur ou « aucun match » */
 .card {
   padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-xl);
+  background: var(--night-2);
+  border: 1px solid var(--night-line);
+}
+
+.slide {
+  min-width: 0;
 }
 
 /* Carrousel : défilement natif au doigt, aimanté sur chaque match */
@@ -73,43 +80,39 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* l'ombre des cartes ne doit pas être coupée */
-  margin: calc(-1 * var(--space-2));
-  padding: var(--space-2);
-  scroll-padding-inline: var(--space-2);
 }
 
 .multiple::-webkit-scrollbar {
   display: none;
 }
 
-.multiple > .card {
+.multiple > .slide {
   scroll-snap-align: start;
 }
 
 .dots {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: var(--radius-pill);
-  background: var(--color-border);
+  background: #4a4a4a;
   transition: width 150ms ease, background-color 150ms ease;
 }
 
 .dotActive {
   width: 22px;
-  background: var(--color-primary);
+  background: var(--club-red);
 }
 
 .skeleton {
-  height: 168px;
+  height: 250px;
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-border) 50%, var(--color-surface-2) 75%);
+  background: linear-gradient(90deg, #2a2a2a 25%, #353535 50%, #2a2a2a 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
 }
@@ -124,7 +127,7 @@
   display: grid;
   gap: var(--space-3);
   justify-items: start;
-  color: var(--color-text-muted);
+  color: var(--on-night-muted);
 }
 
 .retry {
@@ -134,16 +137,16 @@
   min-height: var(--tap-min);
   padding: 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  border-radius: var(--radius-md);
+  background: var(--club-red-strong);
+  color: #ffffff;
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   cursor: pointer;
 }
 
 .retry:hover {
-  background: var(--color-primary-hover);
+  background: var(--club-red-deep);
 }
 
 .subscribe {
@@ -154,8 +157,12 @@
   min-height: var(--tap-min);
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  color: var(--color-text);
+  color: var(--on-night-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   text-underline-offset: 3px;
+}
+
+.subscribe:hover {
+  color: var(--on-night);
 }

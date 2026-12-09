@@ -43,3 +43,11 @@ export function useStandings() {
 export function clubRow(s: TeamStanding): StandingRow | undefined {
   return s.rows.find((r) => r.isClub)
 }
+
+/** Les 5 lignes autour du club (2 au-dessus, 2 en dessous quand c'est possible). */
+export function rowsAroundClub(rows: StandingRow[], size = 5): StandingRow[] {
+  const i = rows.findIndex((r) => r.isClub)
+  if (i < 0) return rows.slice(0, size)
+  const start = Math.max(0, Math.min(i - Math.floor(size / 2), rows.length - size))
+  return rows.slice(start, start + size)
+}

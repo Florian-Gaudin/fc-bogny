@@ -1,54 +1,67 @@
+/* Barre flottante sombre, au-dessus du contenu */
 .nav {
   position: fixed;
-  inset: auto 0 0 0;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 20;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  padding-bottom: env(safe-area-inset-bottom);
+  width: min(calc(100% - 20px), calc(var(--content-max) - 8px));
+  transform: translateX(-50%);
+  border-radius: var(--radius-xl);
+  background: rgb(24 24 24 / 0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 .list {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  max-width: var(--content-max);
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .link {
+  position: relative;
   height: var(--nav-h);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   text-decoration: none;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  color: #a9adb4;
+  font-size: 0.75rem;
   font-weight: var(--weight-medium);
+  transition: color 150ms ease;
+}
+
+.link:hover {
+  color: #e4e6e9;
 }
 
 .pill {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 30px;
-  border-radius: var(--radius-pill);
-  transition: background-color 150ms ease;
 }
 
 .active {
-  color: var(--color-text);
+  color: #ffffff;
   font-weight: var(--weight-bold);
 }
 
-/* Onglet actif : bleu ciel du club, icône en noir (contraste suffisant) */
-.active .pill {
-  background: var(--club-sky);
-  color: var(--club-ink);
+/* Onglet actif : trait rouge du club sous le libellé */
+.active::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--club-red);
 }
 
 .label {
   line-height: 1.1;
+  white-space: nowrap;
 }

@@ -131,7 +131,7 @@ export function Page({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, subtitle, back }: { title: string; subtitle?: ReactNode; back?: { to: string; label: string } }) {
   return (
-    <header className={styles.pageHeader}>
+    <header className={`${styles.night} ${styles.pageHeader}`}>
       {back && (
         <Link to={back.to} className={styles.back}>
           <ArrowLeft size={18} aria-hidden="true" />

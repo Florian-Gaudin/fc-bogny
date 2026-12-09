@@ -7,12 +7,16 @@
   min-height: var(--tap-min);
   padding: 0 var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.button svg {
+  flex: none;
 }
 
 .button:active:not(:disabled) {
@@ -151,7 +155,7 @@ textarea.input {
   grid-auto-columns: 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
 }
@@ -159,7 +163,7 @@ textarea.input {
 .segment {
   min-height: 40px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--radius-md) - 4px);
   background: transparent;
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
@@ -168,8 +172,8 @@ textarea.input {
 }
 
 .segment[aria-checked='true'] {
-  background: var(--club-sky);
-  color: var(--club-ink);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 /* ---------- Messages ---------- */
@@ -210,9 +214,46 @@ textarea.input {
   gap: var(--space-5);
 }
 
+/* Bandeau « jour de match » : noir écusson pleine largeur, faisceau rouge en diagonale */
+.night {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: max(var(--space-4), calc(50vw - var(--content-max) / 2 + var(--space-4)));
+  background: var(--night);
+  color: var(--on-night);
+}
+
+.night::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  right: max(-40px, calc(50vw - var(--content-max) / 2 - 40px));
+  width: 150px;
+  background: linear-gradient(180deg, rgb(253 1 0 / 0.62), rgb(253 1 0 / 0) 92%);
+  transform: skewX(-28deg);
+}
+
+.night::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  right: max(130px, calc(50vw - var(--content-max) / 2 + 130px));
+  width: 18px;
+  background: rgb(255 255 255 / 0.08);
+  transform: skewX(-28deg);
+}
+
 .pageHeader {
   display: grid;
   gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-4));
+  padding-block: var(--space-3) var(--space-6);
 }
 
 .back {
@@ -224,19 +265,30 @@ textarea.input {
   margin-left: calc(-1 * var(--space-2));
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
+  color: var(--on-night-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   text-decoration: none;
 }
 
+.back:hover {
+  color: var(--on-night);
+}
+
 .title {
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-black);
+  font-family: var(--font-display);
+  font-size: 2.375rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
-  color: var(--color-text-muted);
+  max-width: 34rem;
+  color: var(--on-night-muted);
+  font-size: var(--text-sm);
 }
 
 .card {
@@ -246,12 +298,51 @@ textarea.input {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
 }
 
-.cardTitle {
-  font-size: var(--text-lg);
+.cardTitle,
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Barre oblique rouge, reprise de la bande de l'écusson */
+.cardTitle::before,
+.sectionTitle::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 0.95em;
+  background: var(--club-red);
+  transform: skewX(-20deg);
+}
+
+/* En-tête de section : titre à gauche, lien « Tout voir » à droite */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.sectionLink {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.sectionLink:hover {
+  color: var(--color-text);
 }
 
 .row {

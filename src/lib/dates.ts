@@ -7,6 +7,13 @@ const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
 })
 
+const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, weekday: 'long' })
+
+/** « samedi » (heure de Paris). */
+export function formatWeekday(date: Date): string {
+  return weekdayFormatter.format(date)
+}
+
 const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
   timeZone: TZ,
   hour: '2-digit',
@@ -84,6 +91,11 @@ export function formatMatchDay(date: Date): string {
 export function formatTime(date: Date): string {
   const [h = '00', m = '00'] = timeFormatter.format(date).split(':')
   return `${h} h ${m}`
+}
+
+/** Heure façon tableau d'affichage : « 17:00 » (heure de Paris). */
+export function formatClock(date: Date): string {
+  return timeFormatter.format(date)
 }
 
 /** Nombre de jours de calendrier (heure de Paris) entre deux dates : mardi → samedi = 4. */

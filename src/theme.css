@@ -14,12 +14,12 @@
   --club-white: #ffffff;
 
   /* --- Rôles (thème clair) --- */
-  --color-bg: #f4f5f7;
+  --color-bg: #f3f3f1;
   --color-surface: #ffffff;
-  --color-surface-2: #eef0f3;
+  --color-surface-2: #ecece9;
   --color-text: var(--club-ink);
   --color-text-muted: #545a63;   /* 7:1 sur blanc */
-  --color-border: #dfe2e7;
+  --color-border: #e3e3e0;
   --color-primary: var(--club-red-strong);
   --color-primary-hover: var(--club-red-deep);
   --color-on-primary: #ffffff;
@@ -31,8 +31,20 @@
   --color-banner: var(--club-red-strong);
   --color-on-banner: #ffffff;
 
+  /* --- Bandeau « jour de match » : noir écusson, identique en clair et en sombre --- */
+  --night: var(--club-ink);
+  --night-2: #242424;
+  --night-line: rgb(255 255 255 / 0.1);
+  --on-night: #ffffff;
+  --on-night-muted: #c3c6cc;
+  --on-night-accent: var(--club-sky);
+  --club-row: var(--night);
+  --club-row-rank: var(--club-red);
+
   /* --- Typographie --- */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Titres, heures, scores : condensée sportive, chiffres de largeur fixe */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-md: 1.0625rem;   /* corps : 17 px, lisible en plein soleil */
@@ -54,21 +66,24 @@
   --space-7: 3rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.375rem;
   --radius-pill: 999px;
   --shadow-1: 0 1px 2px rgb(16 18 22 / 0.06), 0 1px 3px rgb(16 18 22 / 0.08);
   --shadow-2: 0 4px 14px rgb(16 18 22 / 0.1);
   --tap-min: 48px;
   --content-max: 40rem;
   --header-h: 56px;
-  --nav-h: 64px;
+  --nav-h: 66px;
+  /* Barre de navigation flottante : hauteur + marge sous la barre */
+  --nav-space: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
 
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #101113;
+    --color-bg: #0e0e0f;
     --color-surface: #1b1c1f;
     --color-surface-2: #26282c;
     --color-text: #f2f3f5;
@@ -80,13 +95,15 @@
     --color-success: #5cc77d;
     --color-danger: #ff8a80;
     --color-banner: var(--club-red-deep);
+    --club-row: #4a1514;
+  --club-row-rank: #ffb4b0;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-2: 0 4px 14px rgb(0 0 0 / 0.5);
   }
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #101113;
+  --color-bg: #0e0e0f;
   --color-surface: #1b1c1f;
   --color-surface-2: #26282c;
   --color-text: #f2f3f5;
@@ -98,6 +115,8 @@
   --color-success: #5cc77d;
   --color-danger: #ff8a80;
   --color-banner: var(--club-red-deep);
+  --club-row: #4a1514;
+  --club-row-rank: #ffb4b0;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-2: 0 4px 14px rgb(0 0 0 / 0.5);
   color-scheme: dark;

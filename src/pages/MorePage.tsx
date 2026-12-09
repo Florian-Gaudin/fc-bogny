@@ -1,5 +1,6 @@
 import { CalendarCheck, ChevronRight, LogIn, Settings, UserRound, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { Page, PageHeader } from '../components/ui'
 import { MODULES } from '../config/modules'
 import { useAuth } from '../features/auth/authContext'
 import styles from './SimplePage.module.css'
@@ -26,8 +27,8 @@ export function MorePage() {
   const modules: Row[] = MODULES.map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
 
   return (
-    <section className={styles.stack}>
-      <h1 className={styles.title}>Plus</h1>
+    <Page>
+      <PageHeader title="Plus" subtitle="Ton compte, le calendrier et tous les modules du club." />
       {[account, club, modules]
         .filter((group) => group.length > 0)
         .map((group, i) => (
@@ -46,6 +47,6 @@ export function MorePage() {
             ))}
           </ul>
         ))}
-    </section>
+    </Page>
   )
 }

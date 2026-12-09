@@ -17,13 +17,17 @@
   width: 64px;
   height: 64px;
   border-radius: var(--radius-lg);
-  background: var(--club-sky);
-  color: var(--club-ink);
+  background: var(--night);
+  color: var(--on-night);
+  box-shadow: inset 0 -4px 0 var(--club-red);
 }
 
 .title {
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-black);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .text {
@@ -37,7 +41,7 @@
   min-height: var(--tap-min);
   margin-top: var(--space-3);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: var(--weight-bold);

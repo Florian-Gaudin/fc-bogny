@@ -10,6 +10,7 @@ import {
   fffMatchesUrl,
   fffTeamKey,
   fffTeamsUrl,
+  clubLogo,
   incomingToRow,
   isFffMatch,
   isFffTeam,
@@ -33,7 +34,7 @@ const marnavalBogny: FffMatch = {
   ma_no: 55794299,
   competition: { cp_no: 449966, name: 'RÉGIONAL 1 HOMIRIS', type: 'CH' },
   poule_journee: { number: 8, name: '8' },
-  home: { club: { cl_no: 1567 }, category_code: 'SEM', code: 1, short_name: 'MARNAVAL SC' },
+  home: { club: { cl_no: 1567, logo: 'https://cdn-transverse.azureedge.net/phlogos/BC502790.jpg' }, category_code: 'SEM', code: 1, short_name: 'MARNAVAL SC' },
   away: { club: { cl_no: BOGNY }, category_code: 'SEM', code: 1, short_name: 'BOGNY FC' },
   terrain: { te_no: 524480102, name: 'STADE CHARLES JACQUIN 2', address: 'AVENUE DU GENERAL GIRAUD', zip_code: '52100', city: 'ST DIZIER' },
   date: '2026-12-12T00:00:00+00:00',
@@ -133,6 +134,7 @@ describe('conversion d’un match', () => {
       fffTeamKey: 'SEM-1',
       team_id: 1,
       opponent: 'Marnaval SC',
+      opponent_logo: 'https://cdn-transverse.azureedge.net/phlogos/BC502790.jpg',
       is_home: false,
       kickoff_at: '2026-12-12T16:00:00.000Z',
       competition: 'Régional 1 Homiris · J8',
@@ -175,6 +177,7 @@ describe('planSync', () => {
     kickoff_at: inc.kickoff_at,
     meeting_at: null,
     opponent: inc.opponent,
+    opponent_logo: inc.opponent_logo,
     is_home: false,
     competition: inc.competition,
     venue_name: inc.venue_name,
@@ -330,6 +333,16 @@ describe('fenêtre de synchronisation', () => {
     const now = new Date('2026-12-09T10:00:00+01:00')
     expect(syncWindow(now)).toEqual({ after: '2026-07-01', before: '2027-04-08' })
     expect(syncWindow(now, 'recent')).toEqual({ after: '2026-11-18', before: '2027-02-07' })
+  })
+})
+
+describe('écusson de l’adversaire', () => {
+  it('ne garde que les adresses https', () => {
+    expect(clubLogo('https://cdn-transverse.azureedge.net/phlogos/BC502790.jpg')).toBe('https://cdn-transverse.azureedge.net/phlogos/BC502790.jpg')
+    expect(clubLogo('http://exemple.fr/logo.jpg')).toBeNull()
+    expect(clubLogo('javascript:alert(1)')).toBeNull()
+    expect(clubLogo('https://a.fr/x" onerror="y')).toBeNull()
+    expect(clubLogo(null)).toBeNull()
   })
 })
 

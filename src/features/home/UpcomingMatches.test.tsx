@@ -37,11 +37,16 @@ describe('UpcomingMatches', () => {
 
     expect(screen.getByRole('heading', { name: 'Prochain match' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Match suivant' })).not.toBeInTheDocument()
-    expect(screen.getByText(/^FC Bogny/).parentElement?.textContent).toBe('FC Bogny – US Revin')
+    const article = screen.getByRole('heading', { name: 'Prochain match' }).closest('section')!
+    // À domicile : le club à gauche, l'adversaire à droite
+    expect([...article.querySelectorAll('[class*="team"]')].map((e) => e.textContent)).toEqual(['FC Bogny', 'US Revin'])
     expect(screen.getByText('Dans 4 jours')).toBeInTheDocument()
-    expect(screen.getByText(/Coup d’envoi 15 h 00 · rendez-vous 13 h 45/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Coup d’envoi 15 h 00')).toHaveTextContent('15:00')
+    expect(screen.getByText('RDV 13 h 45')).toBeInTheDocument()
     expect(screen.getByText('Stade Pierre Malicet, 08120 Bogny-sur-Meuse')).toBeInTheDocument()
-    expect(screen.getByText('Domicile')).toBeInTheDocument()
+    expect(screen.getByText(/à domicile/)).toBeInTheDocument()
+    // Pas d'écusson connu pour l'adversaire : ses initiales
+    expect(screen.getByText('R')).toBeInTheDocument()
   })
 
   it('passe au pluriel et propose de faire défiler quand plusieurs matchs sont prévus', async () => {
@@ -52,7 +57,8 @@ describe('UpcomingMatches', () => {
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Match précédent' })).toBeDisabled()
     expect(screen.getAllByRole('article')).toHaveLength(2)
-    expect(screen.getByText(/^OFC Charleville B/).parentElement?.textContent).toBe('OFC Charleville B – FC Bogny')
+    const slide2 = screen.getAllByRole('article')[1]!
+    expect([...slide2.querySelectorAll('[class*="team"]')].map((e) => e.textContent)).toEqual(['OFC Charleville B', 'FC Bogny'])
 
     await userEvent.click(screen.getByRole('button', { name: 'Match suivant' }))
     expect(Element.prototype.scrollTo).toHaveBeenCalled()

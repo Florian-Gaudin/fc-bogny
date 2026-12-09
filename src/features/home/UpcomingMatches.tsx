@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CalendarCheck, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { uiStyles } from '../../components/ui/styles'
 import { env } from '../../config/env'
 import { friendlyError } from '../../lib/errors'
 import { MatchCard } from '../matches/MatchCard'
@@ -16,14 +17,14 @@ export function UpcomingMatches() {
     <section className={styles.section} aria-labelledby="upcoming-title">
       {isPending ? (
         <>
-          <h2 id="upcoming-title" className={styles.title}>{title}</h2>
+          <h2 id="upcoming-title" className={`${uiStyles.sectionTitle} ${styles.title}`}>{title}</h2>
           <div className={styles.card}>
             <div className={styles.skeleton} aria-busy="true" aria-label="Chargement des prochains matchs" />
           </div>
         </>
       ) : isError ? (
         <>
-          <h2 id="upcoming-title" className={styles.title}>{title}</h2>
+          <h2 id="upcoming-title" className={`${uiStyles.sectionTitle} ${styles.title}`}>{title}</h2>
           <div className={`${styles.card} ${styles.state}`} role="alert">
             <p>{friendlyError(error)}</p>
             <button type="button" className={styles.retry} onClick={() => void refetch()} disabled={isRefetching}>
@@ -34,7 +35,7 @@ export function UpcomingMatches() {
         </>
       ) : count === 0 ? (
         <>
-          <h2 id="upcoming-title" className={styles.title}>{title}</h2>
+          <h2 id="upcoming-title" className={`${uiStyles.sectionTitle} ${styles.title}`}>{title}</h2>
           <p className={`${styles.card} ${styles.state}`}>Aucun match programmé pour le moment.</p>
         </>
       ) : (
@@ -75,7 +76,7 @@ function MatchCarousel({ matches, title }: { matches: MatchWithTeam[]; title: st
   return (
     <>
       <div className={styles.header}>
-        <h2 id="upcoming-title" className={styles.title}>{title}</h2>
+        <h2 id="upcoming-title" className={`${uiStyles.sectionTitle} ${styles.title}`}>{title}</h2>
         {multiple && (
           <div className={styles.controls}>
             <span className={styles.counter} aria-live="polite">
@@ -109,7 +110,7 @@ function MatchCarousel({ matches, title }: { matches: MatchWithTeam[]; title: st
         {matches.map((match, i) => (
           <article
             key={match.id}
-            className={styles.card}
+            className={styles.slide}
             aria-roledescription={multiple ? 'diapositive' : undefined}
             aria-label={multiple ? `Match ${i + 1} sur ${matches.length}` : undefined}
           >

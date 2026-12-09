@@ -16,7 +16,7 @@ type MatchStatus = Enums<'match_status'>
 /* ---------- Types (sous-ensemble utile des réponses de l'API) ---------- */
 
 export interface FffTeamRef {
-  club: { cl_no: number }
+  club: { cl_no: number; logo?: string | null }
   category_code: string
   code: number
   short_name: string
@@ -200,6 +200,8 @@ export interface IncomingMatch {
   fffTeamKey: string
   team_id: number | null
   opponent: string
+  /** Écusson de l'adversaire (adresse https), si la FFF en a un. */
+  opponent_logo: string | null
   is_home: boolean
   kickoff_at: string
   competition: string
@@ -228,6 +230,11 @@ function venueAddress(t: FffTerrain | null | undefined): string | null {
 }
 
 /** Match FFF → match de l'app, vu du club (null si le club ne joue pas ou si la date est inconnue). */
+/** Adresse d'écusson exploitable : https seulement, longueur raisonnable. */
+export function clubLogo(url: string | null | undefined): string | null {
+  return url && /^https:\/\/[^\s"'<>]+$/.test(url) && url.length <= 300 ? url : null
+}
+
 export function toIncoming(m: FffMatch, clubNo: number, teamIdByKey: Map<string, number>): IncomingMatch | null {
   // Équipe exempte ou adversaire inconnu : pas un vrai match à afficher
   if (!m.home?.club || !m.away?.club) return null
@@ -246,6 +253,7 @@ export function toIncoming(m: FffMatch, clubNo: number, teamIdByKey: Map<string,
     fffTeamKey: key,
     team_id: teamIdByKey.get(key) ?? null,
     opponent: prettifyName(other.short_name),
+    opponent_logo: clubLogo(other.club.logo),
     is_home: isHome,
     kickoff_at: kickoff.toISOString(),
     competition: competitionLabel(m),
@@ -267,6 +275,7 @@ export interface ExistingMatch {
   kickoff_at: string
   meeting_at: string | null
   opponent: string
+  opponent_logo?: string | null
   is_home: boolean
   competition: string | null
   venue_name: string | null
@@ -335,6 +344,7 @@ export function planSync(incoming: IncomingMatch[], existing: ExistingMatch[]): 
     const changes: string[] = []
     if (!sameInstant(current.kickoff_at, inc.kickoff_at)) changes.push('horaire')
     if (current.opponent !== inc.opponent) changes.push('adversaire')
+    if (inc.opponent_logo && (current.opponent_logo ?? null) !== inc.opponent_logo) changes.push('écusson')
     if (current.is_home !== inc.is_home) changes.push('domicile / extérieur')
     if ((inc.venue_name ?? null) !== current.venue_name || (inc.venue_address ?? null) !== current.venue_address) {
       if (inc.venue_name) changes.push('lieu')
@@ -363,6 +373,7 @@ export function incomingToRow(inc: IncomingMatch, syncedAt: string) {
   return {
     team_id: inc.team_id as number,
     opponent: inc.opponent,
+    ...(inc.opponent_logo ? { opponent_logo: inc.opponent_logo } : {}),
     is_home: inc.is_home,
     kickoff_at: inc.kickoff_at,
     competition: inc.competition,

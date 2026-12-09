@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { TeamCrest } from '../../components/TeamCrest'
 import { formatShortDay, formatTime } from '../../lib/dates'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../auth/authContext'
@@ -15,6 +16,9 @@ export function MatchListItem({ match, showTeam = true }: { match: MatchWithTeam
   const { isStaff } = useAuth()
   const now = useNow(60_000)
   const kickoff = new Date(match.kickoff_at)
+  // « sam. 12 déc. » → « sam. » au-dessus de « 12 déc. »
+  const [weekday = '', ...rest] = formatShortDay(kickoff).split(' ')
+  const dayMonth = rest.join(' ')
   // Match passé dont personne n'a donné le score (amical, la FFF ne le publie pas)
   const missingScore = match.status === 'prevu' && kickoff.getTime() < now.getTime() - MATCH_DISPLAY_WINDOW_MS
   const [home, away] = matchSides(match, club.shortName)
@@ -24,9 +28,11 @@ export function MatchListItem({ match, showTeam = true }: { match: MatchWithTeam
   return (
     <div className={styles.item}>
       <span className={styles.when}>
-        <strong>{formatShortDay(kickoff)}</strong>
+        <span>{weekday}</span>
+        <strong>{dayMonth}</strong>
         {match.status === 'prevu' && !missingScore && formatTime(kickoff)}
       </span>
+      <TeamCrest name={match.opponent} src={match.opponent_logo} size={32} />
       <span className={styles.main}>
         <span className={styles.teams}>
           <span className={match.is_home ? styles.us : undefined}>{home}</span>

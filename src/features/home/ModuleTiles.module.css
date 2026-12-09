@@ -1,19 +1,6 @@
-.section {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-}
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -21,23 +8,21 @@
 }
 
 .tile {
-  position: relative;
   display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  min-height: 128px;
+  align-content: space-between;
+  gap: var(--space-3);
+  min-height: 112px;
   height: 100%;
   padding: var(--space-4);
-  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  background: var(--color-surface);
   text-decoration: none;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease, border-color 120ms ease;
 }
 
 .tile:hover {
-  box-shadow: var(--shadow-2);
+  border-color: var(--color-text-muted);
 }
 
 .tile:active {
@@ -47,12 +32,16 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--club-red) 11%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
 }
 
 .label {
@@ -64,14 +53,32 @@
   color: var(--color-text-muted);
 }
 
-.soon {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-pill);
+/* Modules pas encore livrés : en pointillés, en retrait */
+.soonTile {
+  border-style: dashed;
+  background: transparent;
+}
+
+.soonTile .icon {
   background: var(--color-surface-2);
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+}
+
+.soonTile .label,
+.soonTile .description {
+  opacity: 0.75;
+}
+
+.soon {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
   font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .icon {
+    color: #ff6b66;
+  }
 }

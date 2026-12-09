@@ -24,9 +24,9 @@
 }
 
 .tab[aria-selected='true'] {
-  background: var(--club-sky);
-  border-color: var(--club-sky);
-  color: var(--club-ink);
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 .card {
@@ -36,7 +36,6 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
 }
 
 .head {
@@ -52,8 +51,11 @@
 }
 
 .title {
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .poule {
@@ -99,7 +101,9 @@
 .table .num {
   padding-left: var(--space-4);
   width: 2.5rem;
-  font-weight: var(--weight-bold);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .table .team {
@@ -110,7 +114,9 @@
 }
 
 .table .pts {
-  font-weight: var(--weight-black);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 800;
 }
 
 .table td:last-child,
@@ -119,14 +125,17 @@
 }
 
 /* Ligne du club : bien visible au premier coup d'œil */
+/* Ligne du club : bande noire de l'écusson, rang en rouge */
 .club td,
 .club th {
-  background: color-mix(in srgb, var(--club-sky) 22%, var(--color-surface));
-  font-weight: var(--weight-black);
+  background: var(--club-row);
+  color: var(--on-night);
+  font-weight: var(--weight-bold);
+  border-bottom-color: var(--club-row);
 }
 
 .club .num {
-  box-shadow: inset 4px 0 0 var(--color-primary);
+  color: var(--club-row-rank);
 }
 
 .withdrawn td,
