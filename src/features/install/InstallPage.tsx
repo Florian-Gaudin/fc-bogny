@@ -32,7 +32,7 @@ import styles from './InstallPage.module.css'
 const BENEFITS: { icon: LucideIcon; text: string; module?: string }[] = [
   { icon: CalendarDays, text: 'Les prochains matchs, les horaires et les résultats' },
   { icon: Trophy, text: 'Les classements de toutes les équipes', module: '/classements' },
-  { icon: ClipboardList, text: 'La compo du week-end et les convocations', module: '/compo' },
+  { icon: ClipboardList, text: 'La compo du week-end, prête à partager en image', module: '/compo' },
   { icon: IdCard, text: 'Ta carte de membre, toujours dans ta poche', module: '/carte' },
 ]
 

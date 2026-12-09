@@ -1,0 +1,111 @@
+.pitch {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.grass {
+  fill: #2f8a46;
+}
+
+.stripe {
+  fill: #2a7f40;
+}
+
+.lines {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 0.45;
+}
+
+.spot {
+  fill: rgb(255 255 255 / 0.85);
+  stroke: none;
+}
+
+.token {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.token:focus-visible .hit {
+  stroke: var(--color-focus);
+  stroke-width: 0.8;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.dragging .shirt,
+.dragging .empty {
+  filter: drop-shadow(0 1.2px 1.2px rgb(0 0 0 / 0.5));
+}
+
+.hit {
+  fill: transparent;
+}
+
+.shirt {
+  fill: var(--club-red-strong);
+  stroke: #ffffff;
+  stroke-width: 0.6;
+}
+
+.number {
+  fill: #ffffff;
+  font-family: var(--font-display);
+  font-size: 4.4px;
+  font-weight: 800;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.labelBg {
+  fill: rgb(18 18 18 / 0.82);
+}
+
+.label {
+  fill: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 2.5px;
+  font-weight: 650;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.captain {
+  fill: #ffd400;
+  stroke: #181818;
+  stroke-width: 0.3;
+}
+
+.captainText {
+  fill: #181818;
+  font-family: var(--font-display);
+  font-size: 2.4px;
+  font-weight: 800;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.empty {
+  fill: rgb(255 255 255 / 0.16);
+  stroke: #ffffff;
+  stroke-width: 0.5;
+  stroke-dasharray: 1.2 0.9;
+}
+
+.role {
+  fill: #ffffff;
+  font-family: var(--font-display);
+  font-size: 2.8px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}

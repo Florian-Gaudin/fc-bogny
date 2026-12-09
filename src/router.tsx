@@ -6,6 +6,9 @@ import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/home/HomePage'
 import { InstallPage } from './features/install/InstallPage'
+import { BoardPage } from './features/tactics/BoardPage'
+import { LineupsPage } from './features/tactics/LineupsPage'
+import { SquadPage } from './features/tactics/SquadPage'
 import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
 import { MatchesPage } from './features/matches/MatchesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -25,6 +28,11 @@ export const router = createHashRouter([
       { path: 'classements', element: <StandingsPage /> },
       { path: 'matchs', element: <MatchesPage /> },
       { path: 'installer', element: <InstallPage /> },
+
+      // Tableau tactique : sur l'appareil, sans compte ni réseau
+      { path: 'compo', element: <LineupsPage /> },
+      { path: 'compo/effectif/:id', element: <SquadPage /> },
+      { path: 'compo/:id', element: <BoardPage /> },
       { path: 'installer/affiche', lazy: () => import('./features/install/PosterPage') },
 
       // Comptes
@@ -50,7 +58,6 @@ export const router = createHashRouter([
       { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },
 
       // Modules à venir
-      { path: 'compo/*', element: <ComingSoonPage /> },
       { path: 'buvette/*', element: <ComingSoonPage /> },
       { path: 'carte/*', element: <ComingSoonPage /> },
       { path: 'reglages', lazy: () => import('./features/club/SettingsPage') },

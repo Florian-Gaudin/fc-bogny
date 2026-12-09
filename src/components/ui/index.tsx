@@ -158,3 +158,5 @@ export function Badge({ tone, children }: { tone?: 'sky' | 'red'; children: Reac
   return <span className={`${styles.badge} ${toneClass}`}>{children}</span>
 }
 
+
+export { Sheet } from './Sheet'
