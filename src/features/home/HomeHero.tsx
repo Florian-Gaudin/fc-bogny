@@ -22,9 +22,6 @@ export function HomeHero() {
         <h1 id="home-title" className={styles.headline}>
           {matchdayHeadline(next, now, club.shortName)}
         </h1>
-        <p className={styles.identity}>
-          Équipe première — {club.firstTeamCompetition} · {club.stadiumName}
-        </p>
       </div>
       <UpcomingMatches />
     </section>

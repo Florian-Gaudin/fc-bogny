@@ -12,17 +12,15 @@ interface TeamCrestProps {
   size?: number
 }
 
-/** Écusson rond : logo du club, écusson FFF de l'adversaire, ou ses initiales. */
+/** Écusson sans fond : logo du club, écusson FFF de l'adversaire, ou ses initiales dans une silhouette. */
 export function TeamCrest({ name, src, own = false, size = 72 }: TeamCrestProps) {
   const [broken, setBroken] = useState(false)
-  const style = { width: size, height: size, fontSize: Math.round(size * 0.36) }
-  // Petit format (listes) : ombre discrète
-  const base = size < 48 ? `${styles.crest} ${styles.small}` : styles.crest
+  const style = { width: size, height: size }
+  const base = styles.crest
   if (own) {
     return (
       <span className={base} style={style}>
-        {/* Logo complet dès 64 px (en dessous, ClubLogo passe à l'écusson simplifié) */}
-        <ClubLogo height={Math.max(64, Math.round(size * 0.88))} alt="" />
+        <ClubLogo height={size} className={styles.own} alt="" />
       </span>
     )
   }
@@ -43,7 +41,7 @@ export function TeamCrest({ name, src, own = false, size = 72 }: TeamCrestProps)
   }
   // Initiales dans une silhouette d'écusson (deux lettres seules se liraient « VS »)
   return (
-    <span className={`${base} ${styles.initials}`} style={{ ...style, fontSize: Math.round(size * 0.24) }} aria-hidden="true">
+    <span className={`${base} ${styles.initials}`} style={{ ...style, fontSize: Math.round(size * 0.3) }} aria-hidden="true">
       <svg className={styles.shield} viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2.5 4 5.5v6.2c0 4.6 3.3 8.3 8 9.8 4.7-1.5 8-5.2 8-9.8V5.5l-8-3Z" />
       </svg>

@@ -44,7 +44,7 @@ export function UpcomingMatches() {
       {env.hasBackend && (
         <Link to="/calendrier" className={styles.subscribe}>
           <CalendarCheck size={18} aria-hidden="true" />
-          Recevoir tous les matchs dans mon agenda
+          Tous les matchs dans mon agenda
         </Link>
       )}
     </section>

@@ -195,3 +195,9 @@
 .action svg {
   flex: none;
 }
+
+/* Silhouette des clubs sans écusson, sur le fond sombre de l'affiche */
+.poster {
+  --crest-shield: #3c3c3c;
+  --crest-letters: #ffffff;
+}

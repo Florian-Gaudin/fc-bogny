@@ -27,9 +27,3 @@
   letter-spacing: 0;
   text-transform: uppercase;
 }
-
-.identity {
-  margin-top: var(--space-1);
-  color: var(--on-night-muted);
-  font-size: var(--text-sm);
-}
