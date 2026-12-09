@@ -207,3 +207,47 @@ a.item:hover {
   color: var(--color-danger);
   font-weight: var(--weight-bold);
 }
+
+/* Équipes confiées à un coach */
+.coachTeams {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+}
+
+.coachTeams legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.teamChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.teamChip:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-surface-2);
+  font-weight: var(--weight-bold);
+}
+
+.teamChip input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}

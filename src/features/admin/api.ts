@@ -111,8 +111,31 @@ export function useMembers() {
   })
 }
 
+/** Changement de rôle contrôlé en base (dirigeant : supporter, joueur, coach ; président : tous). */
 export async function updateMemberRole(id: string, role: Member['role']): Promise<void> {
-  const { error } = await client().from('profiles').update({ role }).eq('id', id)
+  const { error } = await client().rpc('set_member_role', { p_user: id, p_role: role })
+  if (error) throw error
+}
+
+/* ---------- Équipes confiées aux coachs ---------- */
+
+export type TeamCoach = { team_id: number; profile_id: string }
+
+export function useTeamCoaches() {
+  return useQuery({
+    queryKey: ['admin', 'team-coaches'],
+    queryFn: async (): Promise<TeamCoach[]> => {
+      const { data, error } = await client().from('team_coaches').select('team_id, profile_id')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export async function setTeamCoach(teamId: number, profileId: string, assigned: boolean): Promise<void> {
+  const { error } = assigned
+    ? await client().from('team_coaches').insert({ team_id: teamId, profile_id: profileId })
+    : await client().from('team_coaches').delete().eq('team_id', teamId).eq('profile_id', profileId)
   if (error) throw error
 }
 

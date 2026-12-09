@@ -11,7 +11,8 @@ import { ROLE_LABELS, type AppRole } from './roles'
 const ROLE_HELP: Record<AppRole, string> = {
   supporter: 'Tu suis le club : calendrier, actus, pronostics et carte supporter.',
   joueur: 'Tu peux répondre aux convocations, proposer ou réserver un covoiturage, voter et pronostiquer.',
-  dirigeant: 'Tu gères les matchs, les équipes, les convocations et tu peux inviter des joueurs et supporters.',
+  coach: 'Tu prépares et partages les compos des équipes qui te sont confiées.',
+  dirigeant: 'Tu gères les matchs, les équipes, les convocations et tu peux inviter des joueurs, des coachs et des supporters.',
   president: 'Tu as accès à tout, y compris aux rôles des membres et aux réglages du club.',
 }
 

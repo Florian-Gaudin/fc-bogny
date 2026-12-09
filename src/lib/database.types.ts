@@ -173,6 +173,73 @@ export type Database = {
           },
         ]
       }
+      lineups: {
+        Row: {
+          bench: NonNullable<Json>
+          captain_id: string | null
+          created_at: string
+          created_by: string | null
+          format: number
+          formation: string
+          id: string
+          is_favorite: boolean
+          match_label: string
+          name: string
+          notes: string
+          slots: NonNullable<Json>
+          team_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bench?: NonNullable<Json>
+          captain_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          format?: number
+          formation: string
+          id?: string
+          is_favorite?: boolean
+          match_label?: string
+          name: string
+          notes?: string
+          slots?: NonNullable<Json>
+          team_id: number
+          updated_at?: string
+        }
+        Update: {
+          bench?: NonNullable<Json>
+          captain_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          format?: number
+          formation?: string
+          id?: string
+          is_favorite?: boolean
+          match_label?: string
+          name?: string
+          notes?: string
+          slots?: NonNullable<Json>
+          team_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lineups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lineups_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           competition: string | null
@@ -318,6 +385,67 @@ export type Database = {
           },
         ]
       }
+      team_coaches: {
+        Row: {
+          created_at: string
+          profile_id: string
+          team_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          profile_id: string
+          team_id: number
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_coaches_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_coaches_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_rosters: {
+        Row: {
+          players: NonNullable<Json>
+          team_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          players?: NonNullable<Json>
+          team_id: number
+          updated_at?: string
+        }
+        Update: {
+          players?: NonNullable<Json>
+          team_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_rosters_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           category: string
@@ -357,6 +485,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      set_member_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user: string
+        }
+        Returns: undefined
+      }
       accept_invitation: {
         Args: { p_token: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -383,7 +518,7 @@ export type Database = {
       season_for: { Args: { ts: string }; Returns: string }
     }
     Enums: {
-      app_role: "supporter" | "joueur" | "dirigeant" | "president"
+      app_role: "supporter" | "joueur" | "coach" | "dirigeant" | "president"
       match_status: "prevu" | "joue" | "reporte" | "annule"
     }
     CompositeTypes: {
@@ -512,7 +647,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["supporter", "joueur", "dirigeant", "president"],
+      app_role: ["supporter", "joueur", "coach", "dirigeant", "president"],
       match_status: ["prevu", "joue", "reporte", "annule"],
     },
   },

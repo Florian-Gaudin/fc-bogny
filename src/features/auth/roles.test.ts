@@ -1,4 +1,4 @@
-import { displayName, initials, invitableRoles, isStaffRole } from './roles'
+import { assignableRoles, displayName, initials, invitableRoles, isStaffRole } from './roles'
 
 describe('rôles', () => {
   it('reconnaît les dirigeants', () => {
@@ -9,9 +9,22 @@ describe('rôles', () => {
   })
 
   it('limite les invitations comme la base', () => {
-    expect(invitableRoles('president')).toEqual(['supporter', 'joueur', 'dirigeant', 'president'])
-    expect(invitableRoles('dirigeant')).toEqual(['supporter', 'joueur'])
+    expect(invitableRoles('president')).toEqual(['supporter', 'joueur', 'coach', 'dirigeant', 'president'])
+    expect(invitableRoles('dirigeant')).toEqual(['supporter', 'joueur', 'coach'])
+    expect(invitableRoles('coach')).toEqual([])
     expect(invitableRoles('joueur')).toEqual([])
+  })
+
+  it('limite les changements de rôle comme la base', () => {
+    expect(assignableRoles('president', 'dirigeant')).toContain('president')
+    expect(assignableRoles('dirigeant', 'joueur')).toEqual(['supporter', 'joueur', 'coach'])
+    expect(assignableRoles('dirigeant', 'dirigeant')).toEqual([])
+    expect(assignableRoles('dirigeant', 'president')).toEqual([])
+    expect(assignableRoles('coach', 'joueur')).toEqual([])
+  })
+
+  it('un coach n’est pas un dirigeant', () => {
+    expect(isStaffRole('coach')).toBe(false)
   })
 
   it('affiche un nom lisible', () => {

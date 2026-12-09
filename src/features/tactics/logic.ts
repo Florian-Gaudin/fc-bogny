@@ -39,6 +39,10 @@ export interface Lineup {
   captainId: string | null
   /** Match lié (titre de l'image exportée), libre. */
   matchLabel: string
+  /** Consignes, remarques (jamais sur l'image exportée). */
+  notes: string
+  /** Compo mise en avant, en tête de liste. */
+  favorite: boolean
   updatedAt: number
 }
 
@@ -120,8 +124,15 @@ export function createLineup(squadId: string, format: Format = 11, name = 'Nouve
     bench: [],
     captainId: null,
     matchLabel: '',
+    notes: '',
+    favorite: false,
     updatedAt: Date.now(),
   }
+}
+
+/** Favorites d'abord, puis les plus récentes. */
+export function sortLineups<T extends Pick<Lineup, 'favorite' | 'updatedAt'>>(list: T[]): T[] {
+  return [...list].sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.updatedAt - a.updatedAt)
 }
 
 /** Change de formation : les joueurs gardent leur rang (gardien, puis défense…), les places reprennent le modèle. */

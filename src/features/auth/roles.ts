@@ -5,12 +5,16 @@ export type AppRole = Enums<'app_role'>
 export const ROLE_LABELS: Record<AppRole, string> = {
   supporter: 'Supporter',
   joueur: 'Joueur',
+  coach: 'Coach',
   dirigeant: 'Dirigeant',
   president: 'Président',
 }
 
 /** Du moins au plus élevé (même ordre que l'enum en base). */
-export const ROLES: AppRole[] = ['supporter', 'joueur', 'dirigeant', 'president']
+export const ROLES: AppRole[] = ['supporter', 'joueur', 'coach', 'dirigeant', 'president']
+
+/** Rôles qu'un dirigeant peut donner ou retirer (même règle qu'en base, set_member_role). */
+const DIRIGEANT_ASSIGNABLE: AppRole[] = ['supporter', 'joueur', 'coach']
 
 export function isStaffRole(role: AppRole | null | undefined): boolean {
   return role === 'dirigeant' || role === 'president'
@@ -19,7 +23,14 @@ export function isStaffRole(role: AppRole | null | undefined): boolean {
 /** Rôles qu'un membre peut proposer dans une invitation (même règle qu'en base). */
 export function invitableRoles(inviter: AppRole | null | undefined): AppRole[] {
   if (inviter === 'president') return ROLES
-  if (inviter === 'dirigeant') return ['supporter', 'joueur']
+  if (inviter === 'dirigeant') return DIRIGEANT_ASSIGNABLE
+  return []
+}
+
+/** Rôles que `actor` peut donner à un membre qui a aujourd'hui le rôle `target` ([] : non modifiable). */
+export function assignableRoles(actor: AppRole | null | undefined, target: AppRole): AppRole[] {
+  if (actor === 'president') return ROLES
+  if (actor === 'dirigeant' && DIRIGEANT_ASSIGNABLE.includes(target)) return DIRIGEANT_ASSIGNABLE
   return []
 }
 

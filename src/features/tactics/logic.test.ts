@@ -11,6 +11,7 @@ import {
   playersOnPitch,
   pruneLineup,
   shortName,
+  sortLineups,
   sortPlayers,
   toggleCaptain,
 } from './logic'
@@ -125,5 +126,16 @@ describe('effectif', () => {
   it('raccourcit les noms longs sous les pions', () => {
     expect(shortName('Dupont')).toBe('Dupont')
     expect(shortName('Jean-Baptiste Dupont')).toBe('J. Dupont')
+  })
+})
+
+describe('liste des compos', () => {
+  it('met les favorites en tête, puis les plus récentes', () => {
+    const list = sortLineups([
+      { id: 'a', favorite: false, updatedAt: 3 },
+      { id: 'b', favorite: true, updatedAt: 1 },
+      { id: 'c', favorite: false, updatedAt: 5 },
+    ])
+    expect(list.map((l) => l.id)).toEqual(['b', 'c', 'a'])
   })
 })

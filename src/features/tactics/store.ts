@@ -3,7 +3,7 @@
  */
 import { createStore, get, set } from 'idb-keyval'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Format, Lineup, Player, Slot, Squad } from './logic'
+import { sortLineups, type Format, type Lineup, type Player, type Slot, type Squad } from './logic'
 
 const db = createStore('fc-bogny', 'local')
 const SQUADS = 'tactics:squads'
@@ -13,7 +13,7 @@ const LINEUPS = 'tactics:lineups'
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 
-function asPlayer(x: unknown): Player | null {
+export function asPlayer(x: unknown): Player | null {
   if (!isObj(x) || typeof x.id !== 'string' || typeof x.name !== 'string') return null
   return { id: x.id, name: x.name, number: typeof x.number === 'number' ? x.number : null }
 }
@@ -23,7 +23,7 @@ function asSquad(x: unknown): Squad | null {
   return { id: x.id, name: x.name, players: x.players.map(asPlayer).filter((p): p is Player => p !== null), updatedAt: Number(x.updatedAt) || 0 }
 }
 
-function asSlot(x: unknown): Slot | null {
+export function asSlot(x: unknown): Slot | null {
   if (!isObj(x) || typeof x.x !== 'number' || typeof x.y !== 'number') return null
   return { x: x.x, y: x.y, role: typeof x.role === 'string' ? x.role : '', playerId: typeof x.playerId === 'string' ? x.playerId : null }
 }
@@ -41,6 +41,8 @@ function asLineup(x: unknown): Lineup | null {
     bench: Array.isArray(x.bench) ? x.bench.filter((id): id is string => typeof id === 'string') : [],
     captainId: typeof x.captainId === 'string' ? x.captainId : null,
     matchLabel: typeof x.matchLabel === 'string' ? x.matchLabel : '',
+    notes: typeof x.notes === 'string' ? x.notes : '',
+    favorite: x.favorite === true,
     updatedAt: Number(x.updatedAt) || 0,
   }
 }
@@ -53,7 +55,7 @@ export async function loadSquads(): Promise<Squad[]> {
 export async function loadLineups(): Promise<Lineup[]> {
   const raw = await get<unknown>(LINEUPS, db)
   const list = Array.isArray(raw) ? raw.map(asLineup).filter((l): l is Lineup => l !== null) : []
-  return list.sort((a, b) => b.updatedAt - a.updatedAt)
+  return sortLineups(list)
 }
 
 export async function putSquad(squad: Squad): Promise<void> {
