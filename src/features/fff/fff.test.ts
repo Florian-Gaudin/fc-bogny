@@ -206,6 +206,20 @@ describe('planSync', () => {
     expect(plan.updates[0]).toMatchObject({ id: 10, linked: true, changes: ['horaire', 'adversaire'] })
   })
 
+  it('garde un score saisi à la main quand la FFF n’en a pas', () => {
+    const manual = existing({ status: 'joue', score_for: 2, score_against: 1 })
+    expect(planSync([inc], [manual])).toMatchObject({ updates: [], unchanged: 1 })
+    // L'horaire change quand même, sans perdre le score
+    const moved = planSync([inc], [{ ...manual, kickoff_at: '2026-12-12T14:00:00.000Z' }])
+    expect(moved.updates[0]?.incoming).toMatchObject({ status: 'joue', score_for: 2, score_against: 1 })
+  })
+
+  it('remplace le score saisi par le score officiel', () => {
+    const official = { ...inc, status: 'joue' as const, score_for: 0, score_against: 3 }
+    const plan = planSync([official], [existing({ status: 'joue', score_for: 2, score_against: 1 })])
+    expect(plan.updates[0]?.changes).toEqual(['score'])
+  })
+
   it('met de côté les équipes non reliées', () => {
     const unmapped = toIncoming(marnavalBogny, BOGNY, new Map())!
     expect(planSync([unmapped], []).unmapped).toHaveLength(1)
@@ -329,5 +343,26 @@ describe('données incomplètes de la FFF', () => {
 
   it('écarte une ligne de classement sans équipe', () => {
     expect(isFffStandingLine({ rank: 1, point_count: 3, equipe: null })).toBe(false)
+  })
+})
+
+describe('noms de clubs abrégés par la FFF', () => {
+  it.each([
+    ['BUZANCY SOS', 'Buzancy SOS'],
+    ['AMC', 'AMC'],
+    ['BALAN U.S.', 'Balan U.S.'],
+    ['PIXIEN F.C.', 'Pixien F.C.'],
+    ['VILLE/LUMES', 'Ville/Lumes'],
+    ['VIVIER/NOUVION/LUMES', 'Vivier/Nouvion/Lumes'],
+    ['RETHEL SF', 'Rethel SF'],
+    ['ENT.HFFHRV', 'Ent.HFFHRV'],
+    ['ENT. ASA FC PORCIEN', 'Ent. ASA FC Porcien'],
+    ['ENT..USLECHESNE-ASVA', 'Ent..Uslechesne-ASVA'],
+    ['CHARL.FR-TURC', 'Charl.Fr-Turc'],
+    ['TOURNES REN. MAZ. AS', 'Tournes Ren. Maz. AS'],
+    ['ST MEZIERY FC', 'St Meziery FC'],
+    ['HETTANGE GDE FC', 'Hettange Gde FC'],
+  ])('%s → %s', (raw, expected) => {
+    expect(prettifyName(raw)).toBe(expected)
   })
 })

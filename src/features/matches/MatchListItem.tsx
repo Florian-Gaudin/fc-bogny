@@ -1,6 +1,9 @@
+import { Link } from 'react-router'
 import { formatShortDay, formatTime } from '../../lib/dates'
+import { useNow } from '../../lib/useNow'
+import { useAuth } from '../auth/authContext'
 import { useClubIdentity } from '../club/api'
-import { matchOutcome, type MatchWithTeam } from './api'
+import { MATCH_DISPLAY_WINDOW_MS, matchOutcome, type MatchWithTeam } from './api'
 import { matchSides } from './format'
 import styles from './MatchesPage.module.css'
 
@@ -9,7 +12,11 @@ const OUTCOME_LABELS = { V: 'Victoire', N: 'Match nul', D: 'Défaite' } as const
 /** Ligne de match : date, affiche, score ou heure, badge V / N / D. */
 export function MatchListItem({ match, showTeam = true }: { match: MatchWithTeam; showTeam?: boolean }) {
   const club = useClubIdentity()
+  const { isStaff } = useAuth()
+  const now = useNow(60_000)
   const kickoff = new Date(match.kickoff_at)
+  // Match passé dont personne n'a donné le score (amical, la FFF ne le publie pas)
+  const missingScore = match.status === 'prevu' && kickoff.getTime() < now.getTime() - MATCH_DISPLAY_WINDOW_MS
   const [home, away] = matchSides(match, club.shortName)
   const outcome = match.status === 'joue' ? matchOutcome(match) : null
   const [homeScore, awayScore] = match.is_home ? [match.score_for, match.score_against] : [match.score_against, match.score_for]
@@ -18,7 +25,7 @@ export function MatchListItem({ match, showTeam = true }: { match: MatchWithTeam
     <div className={styles.item}>
       <span className={styles.when}>
         <strong>{formatShortDay(kickoff)}</strong>
-        {match.status === 'prevu' && formatTime(kickoff)}
+        {match.status === 'prevu' && !missingScore && formatTime(kickoff)}
       </span>
       <span className={styles.main}>
         <span className={styles.teams}>
@@ -33,6 +40,14 @@ export function MatchListItem({ match, showTeam = true }: { match: MatchWithTeam
           {match.competition && <span>{match.competition}</span>}
           {match.status === 'reporte' && <span className={styles.flag}>Reporté</span>}
           {match.status === 'annule' && <span className={styles.flag}>Annulé</span>}
+          {missingScore &&
+            (isStaff ? (
+              <Link to={`/admin/matchs/${match.id}?score`} className={styles.scoreLink}>
+                Saisir le score
+              </Link>
+            ) : (
+              <span>Score non renseigné</span>
+            ))}
         </span>
       </span>
       {outcome && (

@@ -175,3 +175,9 @@
   font-weight: var(--weight-bold);
   text-underline-offset: 3px;
 }
+
+.scoreLink {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+}

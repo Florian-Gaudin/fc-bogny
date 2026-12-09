@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Segmented, Select, Spinner } from '../../components/ui'
@@ -30,6 +30,8 @@ export function Component() {
 
 function MatchFormLoader() {
   const { id } = useParams()
+  const [searchParams] = useSearchParams()
+  const wantsScore = searchParams.has('score')
   const matchId = id && /^\d+$/.test(id) ? Number(id) : null
   const club = useClubIdentity()
   const teams = useTeams()
@@ -50,6 +52,8 @@ function MatchFormLoader() {
   const initial = match.data
     ? matchToForm(match.data, club.stadiumName)
     : emptyMatchForm(first ? String(first.id) : '', first?.default_competition ?? '')
+  // Arrivée depuis « Saisir le score » : le match passe à « Joué » pour afficher les champs du score
+  if (match.data && wantsScore && initial.status === 'prevu') initial.status = 'joue'
 
   return <MatchForm key={matchId ?? 'nouveau'} matchId={matchId} initial={initial} teams={teamList} />
 }

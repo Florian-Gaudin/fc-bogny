@@ -127,33 +127,48 @@ export function activeCompetitions(teams: FffTeam[]): { cp_no: number; name: str
 
 const ABBREVIATIONS = new Set([
   'AC', 'ACS', 'AFC', 'AJ', 'AS', 'ASC', 'ASPTT', 'CA', 'CO', 'CS', 'CSO', 'ES', 'ESA', 'FC', 'FCO', 'GS', 'JS', 'OFC',
-  'RC', 'SA', 'SC', 'SO', 'SR', 'UA', 'UL', 'US', 'USA', 'USC', 'USF', 'USM', 'UF', 'AAS', 'AO', 'CAP', 'EFC', 'ENT',
-  'OAM', 'USAG', 'USO', 'ASPV', 'FCSR', 'RCSA', 'JSA', 'ESC', 'USSA', 'AJA', 'OGC', 'SCO',
+  'RC', 'SA', 'SC', 'SO', 'SR', 'UA', 'UL', 'US', 'USA', 'USC', 'USF', 'USM', 'UF', 'AAS', 'AO', 'CAP', 'EFC',
+  'OAM', 'USAG', 'USO', 'ASPV', 'FCSR', 'RCSA', 'JSA', 'ESC', 'USSA', 'AJA', 'OGC', 'SCO', 'SOS', 'AMC', 'ASA', 'FCAD',
+  'ASVA', 'CSA', 'ESM', 'ASB', 'USB', 'RSC', 'FCM', 'CSM',
 ])
-const SMALL_WORDS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'sous', 'et', 'en', 'aux', 'au', 'lès', 'les'])
+const SMALL_WORDS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'sous', 'et', 'en', 'aux', 'au', 'lès'])
+/** Abréviations courantes sans voyelle qui ne sont pas des sigles. */
+const NOT_ACRONYMS = new Set(['st', 'sts', 'mt', 'gd', 'gds', 'bd', 'fr'])
 
 function capitalize(word: string): string {
   return word.charAt(0).toLocaleUpperCase('fr') + word.slice(1)
 }
 
-/** « MARNAVAL SC » → « Marnaval SC » ; « STADE DE L'ENNA 1 » → « Stade de l'Enna 1 ». */
+/** Un morceau de nom, entre deux séparateurs (espace, trait d'union, barre oblique, point). */
+function prettifyPart(part: string, first: boolean): string {
+  const upper = part.toLocaleUpperCase('fr')
+  const lower = part.toLocaleLowerCase('fr')
+  if (/\d/.test(part) || ABBREVIATIONS.has(upper)) return upper
+  // Sigle sans voyelle : « HFFHRV », « SF » (mais pas « St »)
+  if (part.length >= 2 && !/[aeiouyàâäéèêëîïôöùûü]/i.test(part) && !NOT_ACRONYMS.has(lower)) return upper
+  // Apostrophe : « l'enna » → « l'Enna »
+  const apo = /^([dl])['’](.+)$/.exec(lower)
+  if (apo) return `${first ? apo[1]!.toLocaleUpperCase('fr') : apo[1]}'${capitalize(apo[2]!)}`
+  return capitalize(lower)
+}
+
+/**
+ * « MARNAVAL SC » → « Marnaval SC » ; « STADE DE L'ENNA 1 » → « Stade de l'Enna 1 » ;
+ * « BALAN U.S. » → « Balan U.S. » ; « VILLE/LUMES » → « Ville/Lumes ».
+ */
 export function prettifyName(raw: string | null | undefined): string {
   if (!raw) return ''
   const words = raw.trim().replace(/\s+/g, ' ').split(' ')
   return words
     .map((word, index) => {
-      if (/\d/.test(word) || ABBREVIATIONS.has(word.toLocaleUpperCase('fr'))) return word.toLocaleUpperCase('fr')
       const lower = word.toLocaleLowerCase('fr')
       if (index > 0 && SMALL_WORDS.has(lower)) return lower
-      // Apostrophes et traits d'union : « l'enna » → « l'Enna », « saint-jean » → « Saint-Jean »
-      return lower
-        .split('-')
-        .map((part) => {
-          const apo = /^([dl])['’](.+)$/.exec(part)
-          if (apo) return `${index === 0 ? apo[1]!.toLocaleUpperCase('fr') : apo[1]}'${capitalize(apo[2]!)}`
-          return capitalize(part)
-        })
-        .join('-')
+      // Initiales pointées : « U.S. », « F.C. »
+      if (/^(\p{L}\.)+\p{L}?$/u.test(word)) return word.toLocaleUpperCase('fr')
+      return word
+        .split(/([-/.])/)
+        .map((part, i) => (i % 2 === 1 ? part : prettifyPart(part, index === 0 && i === 0)))
+        .join('')
     })
     .join(' ')
 }
@@ -288,7 +303,7 @@ export function planSync(incoming: IncomingMatch[], existing: ExistingMatch[]): 
   const plan: SyncPlan = { creates: [], updates: [], unchanged: 0, unmapped: [] }
   const seen = new Set<number>()
 
-  for (const inc of incoming) {
+  for (let inc of incoming) {
     if (seen.has(inc.fff_ma_no)) continue
     seen.add(inc.fff_ma_no)
     if (inc.team_id === null) {
@@ -311,6 +326,10 @@ export function planSync(incoming: IncomingMatch[], existing: ExistingMatch[]): 
     if (!current) {
       plan.creates.push(inc)
       continue
+    }
+    // Score saisi à la main (amical…) alors que la FFF n'en a pas : on le garde
+    if (inc.status === 'prevu' && inc.score_for === null && current.status === 'joue' && current.score_for !== null) {
+      inc = { ...inc, status: current.status, score_for: current.score_for, score_against: current.score_against }
     }
 
     const changes: string[] = []
