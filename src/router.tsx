@@ -10,11 +10,13 @@ import { MatchesPage } from './features/matches/MatchesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RouteErrorPage } from './pages/RouteErrorPage'
 import { StandingsPage } from './features/standings/StandingsPage'
 
 export const router = createHashRouter([
   {
     element: <AppShell />,
+    errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'plus', element: <MorePage /> },

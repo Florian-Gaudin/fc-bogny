@@ -318,3 +318,16 @@ describe('fenêtre de synchronisation', () => {
     expect(syncWindow(now, 'recent')).toEqual({ after: '2026-11-18', before: '2027-02-07' })
   })
 })
+
+describe('données incomplètes de la FFF', () => {
+  it('ignore un match avec une équipe exempte ou inconnue', () => {
+    const teams = new Map([['SEM-1', 1]])
+    expect(toIncoming({ ...marnavalBogny, home: null }, BOGNY, teams)).toBeNull()
+    expect(toIncoming({ ...marnavalBogny, away: null }, BOGNY, teams)).toBeNull()
+    expect(toIncoming({ ...marnavalBogny, away: { ...marnavalBogny.away!, club: null as never } }, BOGNY, teams)).toBeNull()
+  })
+
+  it('écarte une ligne de classement sans équipe', () => {
+    expect(isFffStandingLine({ rank: 1, point_count: 3, equipe: null })).toBe(false)
+  })
+})

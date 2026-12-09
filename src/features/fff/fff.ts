@@ -47,8 +47,9 @@ export interface FffMatch {
   ma_no: number
   competition: { cp_no: number; name: string; type?: string }
   poule_journee?: { number?: number | null; name?: string | null } | null
-  home: FffTeamRef
-  away: FffTeamRef
+  /** null pour une équipe exempte ou un adversaire pas encore connu (coupes). */
+  home: FffTeamRef | null
+  away: FffTeamRef | null
   terrain?: FffTerrain | null
   date: string | null
   time: string | null
@@ -213,6 +214,8 @@ function venueAddress(t: FffTerrain | null | undefined): string | null {
 
 /** Match FFF → match de l'app, vu du club (null si le club ne joue pas ou si la date est inconnue). */
 export function toIncoming(m: FffMatch, clubNo: number, teamIdByKey: Map<string, number>): IncomingMatch | null {
+  // Équipe exempte ou adversaire inconnu : pas un vrai match à afficher
+  if (!m.home?.club || !m.away?.club) return null
   const isHome = m.home.club.cl_no === clubNo
   if (!isHome && m.away.club.cl_no !== clubNo) return null
   const kickoff = fffKickoff(m)
@@ -373,7 +376,9 @@ export function parsePastedJson(text: string): unknown[] {
 }
 
 export function isFffMatch(x: unknown): x is FffMatch {
-  return !!x && typeof x === 'object' && 'ma_no' in x && 'home' in x && 'away' in x
+  if (!x || typeof x !== 'object' || !('ma_no' in x)) return false
+  const m = x as Record<string, unknown>
+  return typeof m.competition === 'object' && m.competition !== null && 'home' in m && 'away' in m
 }
 
 export function isFffTeam(x: unknown): x is FffTeam {
@@ -440,7 +445,9 @@ export interface ParsedStanding {
 }
 
 export function isFffStandingLine(x: unknown): x is FffStandingLine {
-  return !!x && typeof x === 'object' && 'rank' in x && 'point_count' in x && 'equipe' in x
+  if (!x || typeof x !== 'object' || !('rank' in x) || !('point_count' in x)) return false
+  const equipe = (x as { equipe?: { club?: unknown } | null }).equipe
+  return !!equipe && typeof equipe === 'object' && !!equipe.club
 }
 
 /** Classement FFF → lignes de l'app, triées par rang ; repère la ligne du club. */
