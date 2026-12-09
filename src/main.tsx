@@ -7,6 +7,12 @@ import '@fontsource/barlow-condensed/latin-800.css'
 import './theme.css'
 import './styles/base.css'
 import { App } from './App'
+import { recordVisit } from './features/install/banner'
+import { listenForInstallPrompt } from './features/install/installPrompt'
+
+// Avant le premier affichage : le navigateur n'envoie la proposition d'installation qu'une fois
+listenForInstallPrompt()
+recordVisit()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Élément #root introuvable')

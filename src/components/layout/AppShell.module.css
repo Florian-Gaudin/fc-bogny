@@ -30,3 +30,8 @@
 .skip:focus {
   top: var(--space-2);
 }
+
+/* Un bandeau (mise à jour, installation) est affiché au-dessus de la navigation : on libère sa place */
+.shell:has([data-dock-banner]) .main {
+  padding-bottom: calc(var(--nav-space) + var(--space-5) + 64px);
+}

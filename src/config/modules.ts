@@ -17,6 +17,6 @@ export const MODULES: AppModule[] = [
   { path: '/compo', label: 'Compo', description: 'Tableau tactique', icon: ClipboardList, ready: false },
   { path: '/buvette', label: 'Buvette', description: 'Caisse et bilan', icon: Coffee, ready: false },
   { path: '/carte', label: 'Ma carte', description: 'Carte de membre', icon: IdCard, ready: false },
-  { path: '/installer', label: 'Installer l’app', description: 'Sur ton téléphone', icon: Smartphone, ready: false },
+  { path: '/installer', label: 'Installer l’app', description: 'Sur ton téléphone', icon: Smartphone, ready: true },
   { path: '/reglages', label: 'Réglages', description: 'Logo et couleurs', icon: Palette, ready: false },
 ]

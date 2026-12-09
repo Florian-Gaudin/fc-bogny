@@ -43,6 +43,9 @@ export const CLUB_DEFAULTS: ClubIdentity = {
 
 /** Logos fournis, servis depuis public/ (préfixés par le chemin de base). */
 export const CLUB_ASSETS = {
+  /** Pleine définition (704 × 981) : affiche imprimée. */
   logo: `${import.meta.env.BASE_URL}logo-fc-bogny.png`,
+  /** Version écran, légère (258 × 360) : jusqu'à 180 px de haut. */
+  logoScreen: `${import.meta.env.BASE_URL}logo-fc-bogny-360.png`,
   crest: `${import.meta.env.BASE_URL}logo-fc-bogny-simple.svg`,
 } as const

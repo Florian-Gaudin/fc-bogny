@@ -5,6 +5,7 @@ import { RequireAuth } from './features/auth/guards'
 import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/home/HomePage'
+import { InstallPage } from './features/install/InstallPage'
 import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
 import { MatchesPage } from './features/matches/MatchesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -23,6 +24,8 @@ export const router = createHashRouter([
       { path: 'calendrier', element: <CalendarSubscribePage /> },
       { path: 'classements', element: <StandingsPage /> },
       { path: 'matchs', element: <MatchesPage /> },
+      { path: 'installer', element: <InstallPage /> },
+      { path: 'installer/affiche', lazy: () => import('./features/install/PosterPage') },
 
       // Comptes
       { path: 'connexion', element: <LoginPage /> },
@@ -50,7 +53,6 @@ export const router = createHashRouter([
       { path: 'compo/*', element: <ComingSoonPage /> },
       { path: 'buvette/*', element: <ComingSoonPage /> },
       { path: 'carte/*', element: <ComingSoonPage /> },
-      { path: 'installer/*', element: <ComingSoonPage /> },
       { path: 'reglages/*', element: <ComingSoonPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

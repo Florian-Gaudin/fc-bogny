@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router'
 import { useAutoFffSync } from '../../features/fff/useAutoFffSync'
+import { AppBanners } from '../../features/install/AppBanners'
 import { BottomNav } from './BottomNav'
 import { Header } from './Header'
 import styles from './AppShell.module.css'
@@ -18,6 +19,7 @@ export function AppShell() {
       <main id="contenu" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
+      <AppBanners />
       <BottomNav />
       <ScrollRestoration />
     </div>
