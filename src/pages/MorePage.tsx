@@ -24,7 +24,7 @@ export function MorePage() {
         ]
       : [{ path: '/connexion', label: 'Se connecter', description: 'Avec un code reçu par e-mail', icon: LogIn }]
     : []
-  const modules: Row[] = MODULES.map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
+  const modules: Row[] = MODULES.filter((m) => !m.staffOnly || isStaff).map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
 
   return (
     <Page>

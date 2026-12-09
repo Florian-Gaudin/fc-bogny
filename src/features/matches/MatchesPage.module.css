@@ -155,7 +155,7 @@
 }
 
 .oV {
-  background: #1d7a3a;
+  background: var(--color-win);
   color: #fff;
 }
 
@@ -166,8 +166,8 @@
 }
 
 .oD {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-loss);
+  color: #ffffff;
 }
 
 .empty {

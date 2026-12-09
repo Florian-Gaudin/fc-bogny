@@ -5,7 +5,7 @@
   height: 100%;
   padding: var(--space-4) var(--space-4) var(--space-4);
   border-radius: var(--radius-xl);
-  background: linear-gradient(160deg, #282828, #1e1e1e);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--night), #ffffff 9%), color-mix(in srgb, var(--night), #ffffff 3%));
   border: 1px solid var(--night-line);
   color: var(--on-night);
 }
@@ -189,7 +189,7 @@
 }
 
 .option:hover {
-  background: rgb(0 183 240 / 0.12);
+  background: color-mix(in srgb, var(--club-sky) 12%, transparent);
 }
 
 .action svg {

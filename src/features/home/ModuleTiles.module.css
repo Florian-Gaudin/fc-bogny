@@ -79,6 +79,6 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .icon {
-    color: #ff6b66;
+    color: color-mix(in srgb, var(--club-red) 65%, #ffffff);
   }
 }

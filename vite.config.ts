@@ -77,6 +77,16 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
+              // Logo du club envoyé par le président (nom de fichier unique à chaque changement)
+              urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/club/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'logo-club',
+                expiration: { maxEntries: 5 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
               // Écussons des clubs adverses (FFF) : gardés 60 jours
               urlPattern: ({ url }) => url.origin === 'https://cdn-transverse.azureedge.net',
               handler: 'CacheFirst',

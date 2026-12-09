@@ -53,7 +53,7 @@ export const router = createHashRouter([
       { path: 'compo/*', element: <ComingSoonPage /> },
       { path: 'buvette/*', element: <ComingSoonPage /> },
       { path: 'carte/*', element: <ComingSoonPage /> },
-      { path: 'reglages/*', element: <ComingSoonPage /> },
+      { path: 'reglages', lazy: () => import('./features/club/SettingsPage') },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

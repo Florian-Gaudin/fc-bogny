@@ -1,0 +1,83 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Aperçu du logo : en petit dans l'en-tête noir, en grand sur fond clair */
+.logoPreview {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.headerSample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--night);
+  color: var(--on-night);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sampleSmall {
+  height: 36px;
+  width: auto;
+}
+
+.bigSample {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(45deg, var(--color-surface-2) 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(-45deg, var(--color-surface-2) 25%, transparent 25%) 0 8px / 16px 16px;
+}
+
+.sampleBig {
+  max-height: 150px;
+  max-width: 80%;
+  object-fit: contain;
+}
+
+/* Couleur : pastille cliquable (sélecteur du téléphone) + code hexadécimal */
+.colorRow {
+  display: grid;
+  grid-template-columns: var(--tap-min) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.swatch {
+  position: relative;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  cursor: pointer;
+}
+
+.swatch:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

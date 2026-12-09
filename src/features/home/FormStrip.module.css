@@ -34,15 +34,15 @@
 }
 
 .V {
-  background: #1d7a3a;
+  background: var(--color-win);
 }
 
 .N {
-  background: #7b8089;
+  background: var(--color-draw);
 }
 
 .D {
-  background: var(--club-red-strong);
+  background: var(--color-loss);
 }
 
 .latest {

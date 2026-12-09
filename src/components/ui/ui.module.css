@@ -28,6 +28,13 @@
   cursor: default;
 }
 
+.primary:disabled:not([aria-busy]) {
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
 .primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -233,7 +240,7 @@ textarea.input {
   bottom: 0;
   right: max(-40px, calc(50vw - var(--content-max) / 2 - 40px));
   width: 150px;
-  background: linear-gradient(180deg, rgb(253 1 0 / 0.62), rgb(253 1 0 / 0) 92%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--club-red) 62%, transparent), transparent 92%);
   transform: skewX(-28deg);
 }
 

@@ -7,7 +7,7 @@
   width: min(calc(100% - 20px), calc(var(--content-max) - 8px));
   transform: translateX(-50%);
   border-radius: var(--radius-xl);
-  background: rgb(24 24 24 / 0.9);
+  background: color-mix(in srgb, var(--night) 90%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.06);

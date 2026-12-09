@@ -8,6 +8,8 @@ export interface AppModule {
   icon: LucideIcon
   /** Faux tant que le module n'est pas livré : la tuile affiche « Bientôt ». */
   ready: boolean
+  /** Réservé aux dirigeants : la tuile n'apparaît que pour eux. */
+  staffOnly?: boolean
 }
 
 /** Modules affichés en tuiles sur l'accueil et dans « Plus », dans cet ordre. */
@@ -18,5 +20,5 @@ export const MODULES: AppModule[] = [
   { path: '/buvette', label: 'Buvette', description: 'Caisse et bilan', icon: Coffee, ready: false },
   { path: '/carte', label: 'Ma carte', description: 'Carte de membre', icon: IdCard, ready: false },
   { path: '/installer', label: 'Installer l’app', description: 'Sur ton téléphone', icon: Smartphone, ready: true },
-  { path: '/reglages', label: 'Réglages', description: 'Logo et couleurs', icon: Palette, ready: false },
+  { path: '/reglages', label: 'Réglages', description: 'Logo et couleurs', icon: Palette, ready: true, staffOnly: true },
 ]
