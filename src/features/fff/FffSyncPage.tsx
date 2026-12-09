@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, ExternalLink, RefreshCw, Trophy } from 'lucide-react'
-import { Badge, Button, Card, Field, Notice, Page, PageHeader, Spinner, TextArea } from '../../components/ui'
+import { Badge, Button, Card, Field, Notice, Page, PageHeader, Segmented, Spinner, TextArea } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay, formatTime } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 import { RequireStaff } from '../auth/guards'
 import { useAllMatches, useTeams, type Team } from '../admin/api'
-import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffTeams, syncWindow } from './api'
-import { AUTO_SYNC_INTERVAL_MS, applyMatchPlan, lastRun, recordRun, refreshStandings } from './sync'
+import { FffUnavailableError, fetchFffClubNo, fetchFffMatches, fetchFffTeams, syncWindow, type SyncScope } from './api'
+import { AUTO_SYNC_INTERVAL_MS, applyMatchPlan, defaultScope, lastRun, recordRun, refreshStandings } from './sync'
 import {
   activeCompetitions,
   fffMatchesUrl,
@@ -66,12 +66,16 @@ function FffSync() {
   const [pasteTeams, setPasteTeams] = useState('')
   const [pasteMatches, setPasteMatches] = useState('')
   const [fffMatches, setFffMatches] = useState<FffMatch[] | null>(null)
+  const [scopeChoice, setScopeChoice] = useState<SyncScope | null>(null)
+  /** Appel à la FFF qui a échoué : on propose de réessayer avant le copier-coller. */
+  const [failure, setFailure] = useState<{ step: 'teams' | 'matches'; reason: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'success' | 'error' | 'info'; text: string } | null>(null)
 
   const teamList = useMemo(() => teams.data ?? [], [teams.data])
   const club = clubNo.data ?? null
-  const period = useMemo(() => syncWindow(), [])
+  const scope = scopeChoice ?? defaultScope(existing.data ?? [])
+  const period = useMemo(() => syncWindow(new Date(), scope), [scope])
 
   const suggestions = useMemo(() => {
     const counts = new Map<string, number>()
@@ -88,15 +92,29 @@ function FffSync() {
     setMessage(null)
   }
 
+  /** Équipes FFF déjà lues, ou lues maintenant (l'étape 1 n'est plus un passage obligé). */
+  async function ensureFffTeams(): Promise<FffTeam[] | null> {
+    if (fffTeams) return fffTeams
+    if (!club) return null
+    const list = await fetchFffTeams(club)
+    receiveTeams(list)
+    return list
+  }
+
+  function handleFffError(err: unknown, step: 'teams' | 'matches') {
+    if (err instanceof FffUnavailableError) setFailure({ step, reason: err.reason })
+    else setMessage({ tone: 'error', text: friendlyError(err) })
+  }
+
   async function loadTeams() {
     if (!club) return
     setBusy('teams')
     setMessage(null)
+    setFailure(null)
     try {
       receiveTeams(await fetchFffTeams(club))
     } catch (err) {
-      if (err instanceof FffUnavailableError) setManualTeams(true)
-      else setMessage({ tone: 'error', text: friendlyError(err) })
+      handleFffError(err, 'teams')
     } finally {
       setBusy(null)
     }
@@ -160,25 +178,40 @@ function FffSync() {
   }
 
   const linkedKeys = new Set(teamList.map((t) => t.fff_key).filter(Boolean) as string[])
-  const competitions = fffTeams ? activeCompetitions(fffTeams.filter((t) => linkedKeys.has(fffTeamKey(t)))) : []
+  const competitionsOf = (list: FffTeam[]) => activeCompetitions(list.filter((t) => linkedKeys.has(fffTeamKey(t))))
+  const competitions = fffTeams ? competitionsOf(fffTeams) : []
 
   async function loadMatches() {
     setBusy('matches')
     setMessage(null)
+    setFailure(null)
     try {
-      setFffMatches(
-        await fetchFffMatches(
-          competitions.map((c) => c.cp_no),
-          period,
-          (done, total) => setBusy(`matches:${done}/${total}`),
-        ),
+      const list = await ensureFffTeams()
+      if (!list) return
+      const comps = competitionsOf(list)
+      const { matches, failed } = await fetchFffMatches(
+        comps.map((c) => c.cp_no),
+        period,
+        (done, total) => setBusy(`matches:${done}/${total}`),
       )
+      setFffMatches(matches)
+      if (failed.length > 0) {
+        const names = comps.filter((c) => failed.includes(c.cp_no)).map((c) => c.name)
+        setMessage({
+          tone: 'info',
+          text: `La FFF n’a pas répondu pour : ${names.join(', ')}. Le reste est prêt ; relance la recherche plus tard pour compléter.`,
+        })
+      }
     } catch (err) {
-      if (err instanceof FffUnavailableError) setManualMatches(true)
-      else setMessage({ tone: 'error', text: friendlyError(err) })
+      handleFffError(err, 'matches')
     } finally {
       setBusy(null)
     }
+  }
+
+  function changeScope(next: SyncScope) {
+    setScopeChoice(next)
+    setFffMatches(null)
   }
 
   function readPastedMatches() {
@@ -193,11 +226,13 @@ function FffSync() {
   }
 
   async function updateStandings() {
-    if (!fffTeams || !club) return
+    if (!club) return
     setBusy('standings')
     setMessage(null)
     try {
-      const done = await refreshStandings(club, fffTeams, teamList)
+      const list = await ensureFffTeams()
+      if (!list) return
+      const done = await refreshStandings(club, list, teamList)
       await recordRun({ automatic: false, standings_count: done })
       await queryClient.invalidateQueries({ queryKey: ['standings'] })
       await queryClient.invalidateQueries({ queryKey: ['fff', 'lastRun'] })
@@ -262,10 +297,19 @@ function FffSync() {
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <Card title="1. Équipes engagées à la FFF">
+        {!fffTeams && failure?.step === 'teams' && !manualTeams && (
+          <FffFailure reason={failure.reason} onManual={() => setManualTeams(true)} />
+        )}
         {!fffTeams && !manualTeams && (
-          <Button block loading={busy === 'teams'} onClick={() => void loadTeams()} disabled={!club}>
+          <Button
+            block
+            variant={linkedKeys.size > 0 && failure?.step !== 'teams' ? 'secondary' : 'primary'}
+            loading={busy === 'teams'}
+            onClick={() => void loadTeams()}
+            disabled={!club || busy !== null}
+          >
             <Download size={20} aria-hidden="true" />
-            Lire les équipes sur la FFF
+            {failure?.step === 'teams' ? 'Réessayer' : linkedKeys.size > 0 ? 'Revoir les équipes reliées' : 'Lire les équipes sur la FFF'}
           </Button>
         )}
 
@@ -325,18 +369,43 @@ function FffSync() {
       <Card title="2. Matchs">
         {linkedKeys.size === 0 ? (
           <p className={uiStyles.hint}>Relie d’abord au moins une équipe ci-dessus.</p>
-        ) : !fffTeams ? (
-          <p className={uiStyles.hint}>Commence par l’étape 1 (lecture des équipes), même si elles sont déjà reliées.</p>
         ) : (
           <>
+            <Segmented<SyncScope>
+              label="Période"
+              value={scope}
+              onChange={changeScope}
+              options={[
+                { value: 'recent', label: 'Semaines en cours' },
+                { value: 'saison', label: 'Toute la saison' },
+              ]}
+            />
             <p className={uiStyles.hint}>
-              Période : du {formatShortDay(new Date(period.after))} au {formatShortDay(new Date(period.before))} ·{' '}
-              {competitions.length} compétition(s) en cours.
+              Du {formatShortDay(new Date(period.after))} au {formatShortDay(new Date(period.before))}
+              {fffTeams ? ` · ${competitions.length} compétition(s) en cours` : ` · ${linkedKeys.size} équipe(s) reliée(s)`}.{' '}
+              {scope === 'saison'
+                ? 'Lecture complète, plus longue : utile au premier import ou pour retrouver un match ancien.'
+                : 'Lecture rapide : scores récents et prochains matchs.'}
             </p>
-            {!fffMatches && !manualMatches && (
-              <Button block loading={busy?.startsWith('matches') ?? false} onClick={() => void loadMatches()}>
+            {failure?.step === 'matches' && !manualMatches && !fffMatches && (
+              <FffFailure reason={failure.reason} onManual={fffTeams ? () => setManualMatches(true) : undefined} />
+            )}
+            {!manualMatches && (
+              <Button
+                block
+                variant={fffMatches ? 'secondary' : 'primary'}
+                loading={busy?.startsWith('matches') ?? false}
+                disabled={busy !== null && !busy.startsWith('matches')}
+                onClick={() => void loadMatches()}
+              >
                 <RefreshCw size={20} aria-hidden="true" />
-                {busy?.startsWith('matches:') ? `Lecture… ${busy.slice(8)}` : 'Chercher les matchs'}
+                {busy?.startsWith('matches:')
+                  ? `Lecture… ${busy.slice(8)} compétitions`
+                  : failure?.step === 'matches'
+                    ? 'Réessayer'
+                    : fffMatches
+                      ? 'Relancer la recherche'
+                      : 'Chercher les matchs'}
               </Button>
             )}
             {manualMatches && !fffMatches && (
@@ -353,12 +422,12 @@ function FffSync() {
       </Card>
 
       <Card title="Classements">
-        {linkedKeys.size === 0 || !fffTeams ? (
-          <p className={uiStyles.hint}>Disponible après l’étape 1, pour chaque équipe reliée.</p>
+        {linkedKeys.size === 0 ? (
+          <p className={uiStyles.hint}>Disponible dès qu’une équipe est reliée.</p>
         ) : (
           <>
             <p className={uiStyles.hint}>Récupère le classement officiel de la poule de chaque équipe reliée.</p>
-            <Button block variant="secondary" loading={busy === 'standings'} onClick={() => void updateStandings()}>
+            <Button block variant="secondary" loading={busy === 'standings'} disabled={busy !== null && busy !== 'standings'} onClick={() => void updateStandings()}>
               <Trophy size={20} aria-hidden="true" />
               Mettre à jour les classements
             </Button>
@@ -415,6 +484,24 @@ function FffSync() {
         </Card>
       )}
     </Page>
+  )
+}
+
+function FffFailure({ reason, onManual }: { reason: string; onManual?: () => void }) {
+  return (
+    <Notice tone="error">
+      La FFF n’a pas répondu ({reason}). Vérifie la connexion et réessaie dans un instant.
+      {onManual && (
+        <>
+          {' '}
+          Si ça bloque encore, depuis un ordinateur :{' '}
+          <button type="button" className={uiStyles.linkButton} onClick={onManual}>
+            passer par un copier-coller
+          </button>
+          .
+        </>
+      )}
+    </Notice>
   )
 }
 

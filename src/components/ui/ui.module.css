@@ -311,3 +311,14 @@ textarea.input {
   margin: 0;
   accent-color: var(--color-primary);
 }
+
+/* Bouton qui se lit comme un lien, au fil d'une phrase */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

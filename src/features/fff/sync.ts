@@ -4,7 +4,7 @@
 import type { Json } from '../../lib/database.types'
 import { supabase } from '../../lib/supabase'
 import { fetchAllMatches, fetchTeams, type Team } from '../admin/api'
-import { fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, syncWindow, type SyncScope } from './api'
+import { fetchFffClubNo, fetchFffMatches, fetchFffStanding, fetchFffTeams, limiter, syncWindow, type SyncScope } from './api'
 import {
   activeCompetitions,
   championshipOf,
@@ -32,6 +32,14 @@ export function linkedFffTeams(fffTeams: FffTeam[], teams: Team[]): FffTeam[] {
   return fffTeams.filter((t) => keys.has(fffTeamKey(t)))
 }
 
+/**
+ * Période proposée : toute la saison tant qu'aucun match n'a été importé de la FFF (premier import, avec l'historique) ;
+ * ensuite, les semaines autour d'aujourd'hui suffisent et la lecture est bien plus rapide.
+ */
+export function defaultScope(existing: ExistingMatch[]): SyncScope {
+  return existing.some((m) => m.fff_ma_no !== null) ? 'recent' : 'saison'
+}
+
 export async function computeMatchPlan(
   club: number,
   fffTeams: FffTeam[],
@@ -41,7 +49,7 @@ export async function computeMatchPlan(
   onProgress?: (done: number, total: number) => void,
 ): Promise<SyncPlan> {
   const competitions = activeCompetitions(linkedFffTeams(fffTeams, teams)).map((c) => c.cp_no)
-  const matches = await fetchFffMatches(competitions, syncWindow(new Date(), scope), onProgress)
+  const { matches } = await fetchFffMatches(competitions, syncWindow(new Date(), scope), onProgress)
   const teamIdByKey = new Map(teams.filter((t) => t.fff_key).map((t) => [t.fff_key as string, t.id]))
   const incoming = matches.map((m) => toIncoming(m, club, teamIdByKey)).filter((m) => m !== null)
   return planSync(incoming, existing)
@@ -65,13 +73,21 @@ export async function applyMatchPlan(plan: SyncPlan): Promise<{ created: number;
 /** Met à jour le classement de chaque équipe reliée ; renvoie le nombre de classements enregistrés. */
 export async function refreshStandings(club: number, fffTeams: FffTeam[], teams: Team[]): Promise<number> {
   const db = client()
+  const run = limiter(4)
+  // Lecture des classements en parallèle, puis enregistrement un par un
+  const read = await Promise.all(
+    linkedFffTeams(fffTeams, teams).map(async (fff) => {
+      const team = teams.find((t) => t.fff_key === fffTeamKey(fff))
+      const champ = championshipOf(fff)
+      if (!team || !champ) return null
+      const lines = await run(() => fetchFffStanding(champ.cp_no, champ.phase, champ.poule))
+      return { fff, team, champ, lines }
+    }),
+  )
   let done = 0
-  for (const fff of linkedFffTeams(fffTeams, teams)) {
-    const team = teams.find((t) => t.fff_key === fffTeamKey(fff))
-    const champ = championshipOf(fff)
-    if (!team || !champ) continue
-    const lines = await fetchFffStanding(champ.cp_no, champ.phase, champ.poule)
-    if (lines.length === 0) continue
+  for (const entry of read) {
+    if (!entry || entry.lines.length === 0) continue
+    const { fff, team, champ, lines } = entry
     const s = toStanding(lines, club, fffTeamKey(fff))
     const { error } = await db.from('standings').upsert({
       team_id: team.id,
