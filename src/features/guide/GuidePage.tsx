@@ -125,7 +125,8 @@ function Guide() {
         <Topic title="La buvette">
           <p>Donne l’accès « Buvette » aux bénévoles, depuis leur compte. Les produits et les prix sont les mêmes sur tous les téléphones. La caisse marche sans réseau, calcule la monnaie à rendre et fait le bilan de la journée, exportable vers Excel.</p>
           <p>
-            <strong>Les ventes restent sur l’appareil qui encaisse</strong> : utilise toujours le même, et exporte le bilan en fin de journée.
+            Plusieurs téléphones peuvent encaisser en même temps : <strong>le bilan réunit toutes les ventes</strong>, dès que chacun retrouve du
+            réseau.
           </p>
           <Go to="/buvette">Ouvrir la caisse</Go>
           <Go to="/buvette/bilan">Voir le bilan</Go>

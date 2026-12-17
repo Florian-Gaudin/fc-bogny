@@ -9,6 +9,14 @@
 }
 
 /* Gros boutons produits : utilisables debout, vite, doigts froids */
+.sync {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(46%, 10rem), 1fr));

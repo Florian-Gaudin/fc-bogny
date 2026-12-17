@@ -1,6 +1,7 @@
 /**
  * Buvette. Les produits sont communs à tout le club (base), avec une copie sur l'appareil pour
- * encaisser sans réseau. Les ventes restent sur l'appareil (IndexedDB).
+ * encaisser sans réseau. Les ventes sont d'abord écrites sur l'appareil, puis envoyées au club dès qu'il y a
+ * du réseau, et réunies avec celles des autres caisses.
  */
 import { createStore, get, set, update } from 'idb-keyval'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -10,10 +11,12 @@ import { useAuth } from '../auth/authContext'
 import { newId } from '../tactics/logic'
 import { useBuvetteAccess } from './access'
 import { DEFAULT_PRODUCTS, type PaymentMethod, type Product, type Sale, type SaleLine } from './logic'
+import { fromRow, mergeSales, needsSending, type StoredSale } from './sales'
 
 const db = createStore('fc-bogny', 'local')
 const PRODUCTS = 'buvette:products'
 const SALES = 'buvette:sales'
+const SALES_SEEN = 'buvette:sales-vues'
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 const isCents = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0
@@ -29,7 +32,7 @@ function asLine(x: unknown): SaleLine | null {
   return { productId: String(x.productId ?? ''), name: x.name, emoji: typeof x.emoji === 'string' ? x.emoji : '', unitCents: x.unitCents, qty: x.qty }
 }
 
-function asSale(x: unknown): Sale | null {
+function asSale(x: unknown): StoredSale | null {
   if (!isObj(x) || typeof x.id !== 'string' || typeof x.at !== 'number' || typeof x.day !== 'string' || !Array.isArray(x.lines)) return null
   const lines = x.lines.map(asLine).filter((l): l is SaleLine => l !== null)
   if (lines.length === 0 || !isCents(x.totalCents)) return null
@@ -41,6 +44,9 @@ function asSale(x: unknown): Sale | null {
     totalCents: x.totalCents,
     method: METHODS.includes(x.method as PaymentMethod) ? (x.method as PaymentMethod) : 'especes',
     receivedCents: isCents(x.receivedCents) ? x.receivedCents : null,
+    sent: x.sent === true,
+    cancelledAt: typeof x.cancelledAt === 'number' ? x.cancelledAt : null,
+    cancelSent: x.cancelSent === true,
   }
 }
 
@@ -78,18 +84,101 @@ export async function saveProducts(products: Product[]): Promise<void> {
   await saveLocalProducts(products)
 }
 
+function readSales(raw: unknown): StoredSale[] {
+  return Array.isArray(raw) ? raw.map(asSale).filter((s): s is StoredSale => s !== null) : []
+}
+
+async function loadStoredSales(): Promise<StoredSale[]> {
+  return readSales(await get<unknown>(SALES, db))
+}
+
+/** Écriture atomique : deux encaissements rapprochés ne s'écrasent pas. */
+function changeSales(fn: (list: StoredSale[]) => StoredSale[]): Promise<void> {
+  return update<unknown>(SALES, (raw) => fn(readSales(raw)), db)
+}
+
+/** Ventes à afficher : toutes les caisses, sans les annulées. */
 export async function loadSales(): Promise<Sale[]> {
-  const raw = await get<unknown>(SALES, db)
-  return Array.isArray(raw) ? raw.map(asSale).filter((s): s is Sale => s !== null) : []
+  return (await loadStoredSales()).filter((s) => s.cancelledAt === null)
 }
 
-/** Ajout atomique : deux encaissements rapprochés ne s'écrasent pas. */
-export async function addSale(sale: Sale): Promise<void> {
-  await update<unknown[]>(SALES, (list) => [...(Array.isArray(list) ? list : []), sale], db)
+export function addSale(sale: Sale): Promise<void> {
+  return changeSales((list) => [...list, { ...sale, sent: false, cancelledAt: null, cancelSent: false }])
 }
 
-export async function deleteSale(id: string): Promise<void> {
-  await update<unknown[]>(SALES, (list) => (Array.isArray(list) ? list : []).filter((s) => !isObj(s) || s.id !== id), db)
+/** Annule une vente (elle reste en base, pour mémoire). */
+export function deleteSale(id: string): Promise<void> {
+  const now = Date.now()
+  return changeSales((list) => list.map((s) => (s.id === id ? { ...s, cancelledAt: now, cancelSent: false } : s)))
+}
+
+const toIso = (ms: number) => new Date(ms).toISOString()
+
+async function sendSales(): Promise<void> {
+  const waiting = (await loadStoredSales()).filter(needsSending)
+  const fresh = waiting.filter((s) => !s.sent)
+  for (let i = 0; i < fresh.length; i += 200) {
+    const batch = fresh.slice(i, i + 200)
+    const { error } = await supabase!.from('buvette_sales').upsert(
+      batch.map((s) => ({
+        id: s.id,
+        sold_at: toIso(s.at),
+        day: s.day,
+        lines: s.lines as unknown as NonNullable<Json>,
+        total_cents: s.totalCents,
+        method: s.method,
+        received_cents: s.receivedCents,
+        cancelled_at: s.cancelledAt === null ? null : toIso(s.cancelledAt),
+      })),
+      { onConflict: 'id', ignoreDuplicates: true },
+    )
+    if (error) throw error
+    const cancelled = new Map(batch.map((s) => [s.id, s.cancelledAt]))
+    await changeSales((list) => list.map((s) => (cancelled.has(s.id) ? { ...s, sent: true, cancelSent: s.cancelledAt !== null && cancelled.get(s.id) === s.cancelledAt } : s)))
+  }
+  for (const s of waiting.filter((x) => x.sent)) {
+    const { error } = await supabase!.from('buvette_sales').update({ cancelled_at: toIso(s.cancelledAt!) }).eq('id', s.id)
+    if (error) throw error
+    await changeSales((list) => list.map((x) => (x.id === s.id ? { ...x, cancelSent: true } : x)))
+  }
+}
+
+async function receiveSales(): Promise<void> {
+  const since = await get<string>(SALES_SEEN, db)
+  // Petit recouvrement : une vente enregistrée au même instant sur une autre caisse n'est pas oubliée
+  const from = since ? toIso(Date.parse(since) - 120_000) : '2000-01-01T00:00:00Z'
+  let latest = since ?? ''
+  for (let at = 0; ; at += 1000) {
+    const { data, error } = await supabase!
+      .from('buvette_sales')
+      .select('id, sold_at, day, lines, total_cents, method, received_cents, cancelled_at, updated_at')
+      .gte('updated_at', from)
+      .order('updated_at')
+      .order('id')
+      .range(at, at + 999)
+    if (error) throw error
+    if (data.length > 0) {
+      const club = data.map(fromRow)
+      await changeSales((list) => mergeSales(list, club))
+      latest = data.at(-1)!.updated_at
+    }
+    if (data.length < 1000) break
+  }
+  if (latest) await set(SALES_SEEN, latest, db)
+}
+
+let running: Promise<void> | null = null
+
+/** Envoie les ventes en attente, puis récupère celles des autres caisses. Un seul échange à la fois. */
+export function syncSales(): Promise<void> {
+  running ??= sendSales()
+    .then(receiveSales)
+    // Une vente encaissée pendant l'échange part tout de suite
+    .then(sendSales)
+    .finally(() => {
+      running = null
+    })
+  return running
 }
 
 /* ---------- Hooks ---------- */
@@ -127,6 +216,29 @@ export function useSales() {
   return useQuery({ queryKey: ['buvette', 'sales'], queryFn: loadSales, ...local })
 }
 
+/** Échange avec le club : à l'ouverture, au retour du réseau, après chaque vente, et chaque minute. */
+export function useSalesSync() {
+  const qc = useQueryClient()
+  const { session } = useAuth()
+  const access = useBuvetteAccess()
+  const enabled = Boolean(supabase && session) && access === 'oui'
+  const sync = useQuery({
+    queryKey: ['buvette', 'sync'],
+    enabled,
+    staleTime: 0,
+    refetchInterval: 60_000,
+    refetchOnReconnect: 'always',
+    retry: false,
+    queryFn: async () => {
+      await syncSales()
+      await qc.invalidateQueries({ queryKey: ['buvette', 'sales'] })
+      return Date.now()
+    },
+  })
+  const waiting = useQuery({ queryKey: ['buvette', 'sales', 'waiting'], queryFn: async () => (await loadStoredSales()).filter(needsSending).length, ...local })
+  return { waiting: waiting.data ?? 0, syncing: sync.isFetching, failed: sync.isError || sync.fetchStatus === 'paused', shared: enabled }
+}
+
 export function useSaveProducts() {
   const qc = useQueryClient()
   return useMutation({ mutationFn: saveProducts, networkMode: 'always', onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['buvette', 'products'] }), qc.invalidateQueries({ queryKey: ['buvette', 'club-products'] })]) })
@@ -134,10 +246,10 @@ export function useSaveProducts() {
 
 export function useAddSale() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: addSale, networkMode: 'always', onSuccess: () => qc.invalidateQueries({ queryKey: ['buvette', 'sales'] }) })
+  return useMutation({ mutationFn: addSale, networkMode: 'always', onSuccess: () => { void qc.invalidateQueries({ queryKey: ['buvette', 'sales'] }).then(() => qc.invalidateQueries({ queryKey: ['buvette', 'sync'] })) } })
 }
 
 export function useDeleteSale() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: deleteSale, networkMode: 'always', onSuccess: () => qc.invalidateQueries({ queryKey: ['buvette', 'sales'] }) })
+  return useMutation({ mutationFn: deleteSale, networkMode: 'always', onSuccess: () => { void qc.invalidateQueries({ queryKey: ['buvette', 'sales'] }).then(() => qc.invalidateQueries({ queryKey: ['buvette', 'sync'] })) } })
 }

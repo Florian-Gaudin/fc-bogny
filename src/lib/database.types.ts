@@ -34,6 +34,49 @@ export type Database = {
         }
         Relationships: []
       }
+      buvette_sales: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          day: string
+          id: string
+          lines: NonNullable<Json>
+          method: string
+          received_cents: number | null
+          sold_at: string
+          sold_by: string | null
+          total_cents: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          day: string
+          id: string
+          lines: NonNullable<Json>
+          method: string
+          received_cents?: number | null
+          sold_at: string
+          sold_by?: string | null
+          total_cents: number
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          day?: string
+          id?: string
+          lines?: NonNullable<Json>
+          method?: string
+          received_cents?: number | null
+          sold_at?: string
+          sold_by?: string | null
+          total_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       club_settings: {
         Row: {
           accent_color: string

@@ -20,6 +20,7 @@ import {
   type Sale,
 } from './logic'
 import { useAddSale, useProducts } from './store'
+import { SyncStatus } from './SyncStatus'
 import styles from './Buvette.module.css'
 
 /** Vente horodatée maintenant, rangée dans la journée de Paris. */
@@ -73,6 +74,7 @@ export function CashierPage() {
           </Link>
         )}
       </nav>
+      <SyncStatus />
 
       {done && (
         <Notice tone="success">

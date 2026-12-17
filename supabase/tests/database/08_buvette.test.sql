@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(9);
+select plan(14);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-a000-000000000071', 'dir@test.local', 'authenticated', 'authenticated'),
@@ -32,7 +32,14 @@ select is((select products -> 0 ->> 'name' from buvette_catalog), 'Café', 'le b
 update buvette_catalog set products = '[]';
 select is((select jsonb_array_length(products) from buvette_catalog), 1, 'sans pouvoir changer les prix');
 
+-- Ventes communes
+select lives_ok($$ insert into buvette_sales (id, sold_at, day, lines, total_cents, method) values ('vente-0001', now(), current_date, '[{"name":"Café","qty":1}]', 100, 'especes') $$, 'le bénévole enregistre une vente');
+select throws_ok($$ insert into buvette_sales (id, sold_at, day, lines, total_cents, method, sold_by) values ('vente-0002', now(), current_date, '[{}]', 100, 'especes', '00000000-0000-4000-a000-000000000071') $$, '42501', null, 'pas au nom d''un autre');
+select throws_ok($$ update buvette_sales set total_cents = 1 $$, '42501', null, 'une vente ne se modifie pas');
+
 select pg_temp.login_as('00000000-0000-4000-a000-000000000071');
+select is((select total_cents from buvette_sales where id = 'vente-0001'), 100, 'le dirigeant voit la vente du bénévole');
+select lives_ok($$ update buvette_sales set cancelled_at = now() where id = 'vente-0001' $$, 'et peut l''annuler');
 select lives_ok($$ select set_account_disabled('00000000-0000-4000-a000-000000000072', true) $$, 'son compte est suspendu');
 select pg_temp.login_as('00000000-0000-4000-a000-000000000072');
 select is((select count(*)::int from buvette_catalog), 0, 'il perd l''accès');

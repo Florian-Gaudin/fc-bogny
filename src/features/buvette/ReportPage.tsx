@@ -7,6 +7,7 @@ import { formatCents } from '../../lib/money'
 import { useNow } from '../../lib/useNow'
 import { METHOD_LABELS, dayOf, salesDays, salesRows, summarize, summaryRows, type PaymentMethod, type Sale } from './logic'
 import { useDeleteSale, useSales } from './store'
+import { SyncStatus } from './SyncStatus'
 import styles from './Buvette.module.css'
 
 const dayLabel = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -34,6 +35,7 @@ export function ReportPage() {
   return (
     <Page>
       <PageHeader title="Bilan de la buvette" subtitle={prettyDay(day)} back={{ to: '/buvette', label: 'Caisse' }} />
+      <SyncStatus />
 
       <Field label="Journée">
         {(a) => (
@@ -116,7 +118,7 @@ export function ReportPage() {
                 />
               ))}
             </ul>
-            <p className={uiStyles.hint}>Une erreur de saisie ? Annule la vente : elle disparaît du bilan.</p>
+            <p className={uiStyles.hint}>Une erreur de saisie ? Annule la vente : elle disparaît du bilan, sur toutes les caisses.</p>
           </Card>
         </>
       )}
