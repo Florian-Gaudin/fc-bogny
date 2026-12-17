@@ -1,4 +1,4 @@
-import { createHashRouter } from 'react-router'
+import { Navigate, createHashRouter } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
 import { AccountPage } from './features/auth/AccountPage'
 import { RequireAuth } from './features/auth/guards'
@@ -6,13 +6,14 @@ import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { CardPage } from './features/card/CardPage'
 import { HomePage } from './features/home/HomePage'
+import { BuvetteGate } from './features/buvette/BuvetteGate'
 import { CashierPage } from './features/buvette/CashierPage'
 import { ProductsPage } from './features/buvette/ProductsPage'
 import { ReportPage } from './features/buvette/ReportPage'
 import { InstallPage } from './features/install/InstallPage'
 import { BoardPage, ClubBoardPage } from './features/tactics/BoardPage'
 import { LineupsPage } from './features/tactics/LineupsPage'
-import { ClubSquadPage, SquadPage } from './features/tactics/SquadPage'
+import { SquadPage } from './features/tactics/SquadPage'
 import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
 import { MatchesPage } from './features/matches/MatchesPage'
 import { MorePage } from './pages/MorePage'
@@ -32,16 +33,15 @@ export const router = createHashRouter([
       { path: 'matchs', element: <MatchesPage /> },
       { path: 'installer', element: <InstallPage /> },
 
-      // Buvette : sur l'appareil, sans compte ni réseau
-      { path: 'buvette', element: <CashierPage /> },
-      { path: 'buvette/bilan', element: <ReportPage /> },
+      // Buvette : réservée à ceux qui y ont accès ; marche aussi sans réseau
+      { path: 'buvette', element: <BuvetteGate><CashierPage /></BuvetteGate> },
+      { path: 'buvette/bilan', element: <BuvetteGate><ReportPage /></BuvetteGate> },
       { path: 'buvette/produits', element: <ProductsPage /> },
 
       // Tableau tactique : sur l'appareil, sans compte ni réseau
       { path: 'compo', element: <LineupsPage /> },
       { path: 'compo/effectif/:id', element: <SquadPage /> },
       { path: 'compo/club/:id', element: <ClubBoardPage /> },
-      { path: 'compo/equipe/:teamId', element: <ClubSquadPage /> },
       { path: 'compo/:id', element: <BoardPage /> },
       { path: 'installer/affiche', lazy: () => import('./features/install/PosterPage') },
 
@@ -65,7 +65,15 @@ export const router = createHashRouter([
       { path: 'admin/fff', lazy: () => import('./features/fff/FffSyncPage') },
       { path: 'admin/matchs/:id', lazy: () => import('./features/admin/MatchFormPage') },
       { path: 'admin/equipes', lazy: () => import('./features/admin/TeamsPage') },
-      { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },
+      { path: 'admin/comptes', lazy: () => import('./features/accounts/AccountsPage') },
+      { path: 'admin/comptes/:id', lazy: () => import('./features/accounts/AccountDetailPage') },
+      { path: 'admin/invitations', lazy: () => import('./features/admin/InvitationsPage') },
+      { path: 'admin/membres', element: <Navigate to="/admin/comptes" replace /> },
+
+      // Effectifs : dirigeants et coachs
+      { path: 'effectifs', lazy: () => import('./features/members/MembersPage') },
+      { path: 'effectifs/import', lazy: () => import('./features/members/ImportPage') },
+      { path: 'effectifs/:id', lazy: () => import('./features/members/MemberPage') },
 
       // Carte de membre : affichée aussi sans réseau ; vérification réservée aux dirigeants
       { path: 'carte', element: <CardPage /> },

@@ -23,6 +23,7 @@ import {
   toggleCaptain,
   type Format,
   type Lineup,
+  type Player,
   type Squad,
 } from './logic'
 import { Pitch } from './Pitch'
@@ -37,7 +38,8 @@ export interface BoardProps {
   backTo: { to: string; label: string }
   squadLink: string
   persist: (lineup: Lineup) => Promise<void>
-  persistSquad: (squad: Squad) => Promise<void>
+  /** Joueur créé depuis la compo. */
+  persistSquad: (squad: Squad, added: Player) => Promise<void>
   /** Favori propre à la personne : enregistré à part de la compo. */
   persistFavorite: (favorite: boolean) => Promise<void>
   /** Crée une copie et renvoie l'adresse où l'ouvrir. */
@@ -136,7 +138,7 @@ export function Board({
     const player = { id: newId(), name, number }
     const next = { ...squad, players: [...squad.players, player] }
     setSquad(next)
-    persistSquad(next).catch(() => setSaveState('error'))
+    persistSquad(next, player).catch(() => setSaveState('error'))
     pick(player.id)
   }
 

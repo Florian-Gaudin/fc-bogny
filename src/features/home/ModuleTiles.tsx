@@ -1,13 +1,11 @@
 import { Link } from 'react-router'
 import { uiStyles } from '../../components/ui/styles'
-import { MODULES } from '../../config/modules'
-import { useAuth } from '../auth/authContext'
+import { useModules } from '../auth/useModules'
 import styles from './ModuleTiles.module.css'
 
 /** Modules disponibles d'abord, ceux « Bientôt » en retrait. */
 export function ModuleTiles() {
-  const { isStaff } = useAuth()
-  const visible = MODULES.filter((m) => !m.staffOnly || isStaff)
+  const visible = useModules()
   const modules = [...visible.filter((m) => m.ready), ...visible.filter((m) => !m.ready)]
   return (
     <section aria-labelledby="modules-title">

@@ -3,6 +3,7 @@ import type { EmailOtpType, Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { AuthContext, consumeRedirect, safeRedirect, type AuthValue, type Profile } from './authContext'
+import { forgetBuvetteAccess } from '../buvette/access'
 import { clearCachedCard } from '../card/cache'
 import { isStaffRole } from './roles'
 
@@ -81,10 +82,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     clearCachedCard()
+    forgetBuvetteAccess()
     // « local » : par défaut, Supabase déconnecterait aussi les autres appareils du compte
     await supabase?.auth.signOut({ scope: 'local' })
     queryClient.removeQueries({ queryKey: ['profile'] })
     queryClient.removeQueries({ queryKey: ['admin'] })
+    queryClient.removeQueries({ queryKey: ['members'] })
   }, [queryClient])
 
   const refreshProfile = useCallback(async () => {
@@ -93,7 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthValue>(() => {
     const profile = profileQuery.data ?? null
-    const role = profile?.role ?? null
+    // Compte suspendu : plus aucun droit (la base applique la même règle)
+    const role = profile && !profile.disabled_at ? profile.role : null
     return {
       available: Boolean(supabase),
       loading: sessionLoading || (Boolean(userId) && profileQuery.isPending),

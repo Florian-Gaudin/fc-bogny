@@ -50,17 +50,6 @@ export function useVerifiedCard(token: string, enabled: boolean) {
   })
 }
 
-export function useMemberCards() {
-  return useQuery({
-    queryKey: ['admin', 'member-cards'],
-    queryFn: async () => {
-      const { data, error } = await client().from('member_cards').select('profile_id, member_number, valid_season')
-      if (error) throw error
-      return new Map(data.map((c) => [c.profile_id, c]))
-    },
-  })
-}
-
 /** Valide l'inscription pour la saison en cours, ou retire la validation. */
 export async function setCardValid(by: { profileId: string } | { token: string }, valid: boolean): Promise<void> {
   const change = client()

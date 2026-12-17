@@ -1,8 +1,8 @@
 import { CalendarCheck, ChevronRight, LogIn, Settings, UserRound, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Page, PageHeader } from '../components/ui'
-import { MODULES } from '../config/modules'
 import { useAuth } from '../features/auth/authContext'
+import { useModules } from '../features/auth/useModules'
 import styles from './SimplePage.module.css'
 
 interface Row {
@@ -24,7 +24,7 @@ export function MorePage() {
         ]
       : [{ path: '/connexion', label: 'Se connecter', description: 'Avec un code reçu par e-mail', icon: LogIn }]
     : []
-  const modules: Row[] = MODULES.filter((m) => !m.staffOnly || isStaff).map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
+  const modules: Row[] = useModules().map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
 
   return (
     <Page>

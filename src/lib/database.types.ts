@@ -15,6 +15,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      buvette_catalog: {
+        Row: {
+          id: number
+          products: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          products: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          products?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       club_settings: {
         Row: {
           accent_color: string
@@ -385,6 +404,136 @@ export type Database = {
           },
         ]
       }
+      member_guardians: {
+        Row: {
+          email: string | null
+          id: string
+          member_id: string
+          name: string
+          phone: string | null
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          id?: string
+          member_id: string
+          name: string
+          phone?: string | null
+          sort_order?: number
+        }
+        Update: {
+          email?: string | null
+          id?: string
+          member_id?: string
+          name?: string
+          phone?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_guardians_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_teams: {
+        Row: {
+          member_id: string
+          team_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          member_id: string
+          team_id: number
+        }
+        Update: {
+          member_id?: string
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_teams_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      members: {
+        Row: {
+          active: boolean
+          birth_year: number | null
+          created_at: string
+          email: string | null
+          field_position: string | null
+          first_name: string
+          id: string
+          kind: string
+          last_name: string
+          phone: string | null
+          photo_consent: boolean | null
+          photo_consent_on: string | null
+          profile_id: string | null
+          shirt_number: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          birth_year?: number | null
+          created_at?: string
+          email?: string | null
+          field_position?: string | null
+          first_name?: string
+          id?: string
+          kind?: string
+          last_name: string
+          phone?: string | null
+          photo_consent?: boolean | null
+          photo_consent_on?: string | null
+          profile_id?: string | null
+          shirt_number?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          birth_year?: number | null
+          created_at?: string
+          email?: string | null
+          field_position?: string | null
+          first_name?: string
+          id?: string
+          kind?: string
+          last_name?: string
+          phone?: string | null
+          photo_consent?: boolean | null
+          photo_consent_on?: string | null
+          profile_id?: string | null
+          shirt_number?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "members_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_photos: {
         Row: {
           image: string
@@ -414,7 +563,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          buvette_access: boolean
           created_at: string
+          disabled_at: string | null
           first_name: string | null
           id: string
           last_name: string | null
@@ -424,7 +575,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          buvette_access?: boolean
           created_at?: string
+          disabled_at?: string | null
           first_name?: string | null
           id: string
           last_name?: string | null
@@ -433,7 +586,9 @@ export type Database = {
           welcomed_at?: string | null
         }
         Update: {
+          buvette_access?: boolean
           created_at?: string
+          disabled_at?: string | null
           first_name?: string | null
           id?: string
           last_name?: string | null
@@ -582,6 +737,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      club_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          disabled_at: string | null
+          email: string
+          first_name: string | null
+          id: string
+          last_name: string | null
+          last_sign_in_at: string | null
+          member_id: string | null
+          member_number: number | null
+          role: Database["public"]["Enums"]["app_role"]
+          valid_season: string | null
+        }[]
+      }
+      delete_account: { Args: { p_user: string }; Returns: undefined }
+      import_members: { Args: { p_rows: Json }; Returns: number }
+      link_member_account: { Args: { p_member: string; p_profile: string | null }; Returns: undefined }
+      renew_card_token: { Args: { p_user: string }; Returns: undefined }
+      save_member: {
+        Args: { p_id: string | null; p_data: Json; p_teams?: number[] | null; p_guardians?: Json }
+        Returns: string
+      }
+      set_account_disabled: { Args: { p_disabled: boolean; p_user: string }; Returns: undefined }
+      set_account_name: { Args: { p_first: string; p_last: string; p_user: string }; Returns: undefined }
+      set_buvette_access: { Args: { p_allowed: boolean; p_user: string }; Returns: undefined }
       verify_member_card: {
         Args: { p_token: string }
         Returns: {

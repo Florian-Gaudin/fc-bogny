@@ -8,7 +8,9 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../auth/authContext'
 import { isStaffRole } from '../auth/roles'
 import { FORMATIONS, sortLineups, type Format, type Lineup, type Player, type Slot, type Squad } from './logic'
-import { asPlayer, asSlot } from './store'
+import { saveMember } from '../members/api'
+import { splitName } from '../members/logic'
+import { asSlot } from './store'
 
 export interface ManagedTeam {
   id: number
@@ -143,16 +145,21 @@ export async function setClubFavorite(lineupId: string, favorite: boolean): Prom
   if (error) throw error
 }
 
-/** Effectif d'une équipe (vide s'il n'a jamais été saisi). */
+/** Joueurs d'une équipe, d'après leurs fiches (page Effectifs). */
 export async function fetchRoster(team: ManagedTeam): Promise<Squad> {
-  const { data, error } = await client().from('team_rosters').select('players, updated_at').eq('team_id', team.id).maybeSingle()
+  const { data, error } = await client()
+    .from('members')
+    .select('id, first_name, last_name, shirt_number, member_teams!inner(team_id)')
+    .eq('member_teams.team_id', team.id)
+    .eq('kind', 'joueur')
+    .eq('active', true)
   if (error) throw error
-  const players = (Array.isArray(data?.players) ? data.players : []).map(asPlayer).filter((p): p is Player => p !== null)
-  return { id: String(team.id), name: team.name, players, updatedAt: data ? Date.parse(data.updated_at) : 0 }
+  const players = data.map((m): Player => ({ id: m.id, name: [m.first_name, m.last_name].filter(Boolean).join(' ').slice(0, 40), number: m.shirt_number }))
+  return { id: String(team.id), name: team.name, players, updatedAt: 0 }
 }
 
-export async function saveRoster(squad: Squad): Promise<void> {
-  const players = squad.players.map((p) => ({ id: p.id, name: p.name.trim().slice(0, 40), number: p.number }))
-  const { error } = await client().from('team_rosters').upsert({ team_id: Number(squad.id), players: players as unknown as NonNullable<Json> })
-  if (error) throw error
+/** Joueur ajouté depuis une compo : crée sa fiche dans l'équipe. */
+export async function addRosterPlayer(teamId: number, player: Player): Promise<void> {
+  const { first, last } = splitName(player.name)
+  await saveMember(player.id, { first_name: first, last_name: last, shirt_number: player.number }, [teamId])
 }

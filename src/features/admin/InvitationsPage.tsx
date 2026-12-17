@@ -5,27 +5,16 @@ import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader, Segmented,
 import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
-import { seasonFor } from '../../lib/season'
 import { appLink, copyText, shareOrCopy } from '../../lib/share'
-import { useNow } from '../../lib/useNow'
 import { useAuth } from '../auth/authContext'
-import { PersonAvatar } from '../auth/Avatar'
 import { RequireStaff } from '../auth/guards'
-import { useMemberPhotos } from '../auth/photo'
-import { ROLE_LABELS, assignableRoles, displayName, invitableRoles, type AppRole } from '../auth/roles'
-import { setCardValid, useMemberCards } from '../card/api'
-import { formatMemberNumber } from '../card/logic'
+import { ROLE_LABELS, invitableRoles, type AppRole } from '../auth/roles'
 import { useClubIdentity } from '../club/api'
 import {
   createInvitation,
   isInvitationActive,
   revokeInvitation,
-  setTeamCoach,
-  updateMemberRole,
   useInvitations,
-  useMembers,
-  useTeamCoaches,
-  useTeams,
   type Invitation,
 } from './api'
 import styles from './admin.module.css'
@@ -33,7 +22,7 @@ import styles from './admin.module.css'
 export function Component() {
   return (
     <RequireStaff>
-      <MembersAdmin />
+      <Invitations />
     </RequireStaff>
   )
 }
@@ -42,14 +31,13 @@ function inviteUrl(inv: Invitation): string {
   return appLink(`/invitation/${inv.token}`)
 }
 
-function MembersAdmin() {
+function Invitations() {
   const [flash, setFlash] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   return (
     <Page>
-      <PageHeader title="Membres et invitations" back={{ to: '/admin', label: 'Administration' }} />
+      <PageHeader title="Inviter" subtitle="Un lien à envoyer : la personne arrive dans l’app avec le bon rôle." back={{ to: '/admin/comptes', label: 'Comptes' }} />
       {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
       <InvitationSection onMessage={setFlash} />
-      <MembersSection onMessage={setFlash} />
     </Page>
   )
 }
@@ -215,128 +203,5 @@ function InvitationSection({ onMessage }: { onMessage: OnMessage }) {
         )}
       </Card>
     </>
-  )
-}
-
-function MembersSection({ onMessage }: { onMessage: OnMessage }) {
-  const { role: myRole, isPresident, user } = useAuth()
-  const queryClient = useQueryClient()
-  const { data, isPending, isError, error } = useMembers()
-  const teams = useTeams()
-  const coaches = useTeamCoaches()
-  const cards = useMemberCards()
-  const photos = useMemberPhotos()
-  const season = seasonFor(useNow(60_000))
-
-  async function toggleCard(profileId: string, name: string, valid: boolean) {
-    try {
-      await setCardValid({ profileId }, valid)
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'member-cards'] })
-    } catch (err) {
-      onMessage({ tone: 'error', text: `${name} : ${friendlyError(err)}` })
-    }
-  }
-
-  async function toggleTeam(teamId: number, profileId: string, name: string, assigned: boolean) {
-    try {
-      await setTeamCoach(teamId, profileId, assigned)
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'team-coaches'] })
-    } catch (err) {
-      onMessage({ tone: 'error', text: `${name} : ${friendlyError(err)}` })
-    }
-  }
-
-  async function changeRole(id: string, name: string, role: AppRole) {
-    if (!window.confirm(`Donner le rôle « ${ROLE_LABELS[role]} » à ${name} ?`)) return
-    try {
-      await updateMemberRole(id, role)
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'members'] })
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'team-coaches'] })
-      await queryClient.invalidateQueries({ queryKey: ['profile'] })
-      onMessage({ tone: 'success', text: `${name} est maintenant ${ROLE_LABELS[role].toLowerCase()}.` })
-    } catch (err) {
-      onMessage({ tone: 'error', text: friendlyError(err) })
-    }
-  }
-
-  return (
-    <Card title={`Comptes (${data?.length ?? 0})`}>
-      <p className={uiStyles.hint}>
-        {isPresident
-          ? 'Coche « Inscrit » pour valider la carte de membre de la saison. Un coach gère les compos des équipes que tu lui confies.'
-          : 'Coche « Inscrit » pour valider la carte de membre de la saison. Tu peux nommer supporters, joueurs et coachs, et confier des équipes aux coachs. Les rôles de dirigeant et de président relèvent du président.'}
-      </p>
-      {isPending ? (
-        <Spinner />
-      ) : isError ? (
-        <Notice tone="error">{friendlyError(error)}</Notice>
-      ) : (
-        <ul className={styles.list}>
-          {(data ?? []).map((m) => {
-            const name = displayName(m)
-            const options = m.id === user?.id && !isPresident ? [] : assignableRoles(myRole, m.role)
-            const card = cards.data?.get(m.id)
-            const myTeams = new Set((coaches.data ?? []).filter((c) => c.profile_id === m.id).map((c) => c.team_id))
-            return (
-              <li key={m.id} className={`${styles.item} ${styles.member}`}>
-                <PersonAvatar photo={photos.data?.get(m.id)} person={m} size={44} />
-                <span className={styles.itemMain}>
-                  <span className={styles.itemTitle}>
-                    {name}
-                    {m.id === user?.id && ' (toi)'}
-                  </span>
-                  <span className={styles.itemMeta}>
-                    {name !== m.email && <span>{m.email}</span>}
-                    {m.last_sign_in_at && <span>· vu le {formatShortDay(new Date(m.last_sign_in_at))}</span>}
-                  </span>
-                </span>
-                {options.length > 0 ? (
-                  <select
-                    className={`${uiStyles.input} ${styles.memberRole}`}
-                    aria-label={`Rôle de ${name}`}
-                    value={m.role}
-                    onChange={(e) => void changeRole(m.id, name, e.target.value as AppRole)}
-                  >
-                    {options.map((r) => (
-                      <option key={r} value={r}>
-                        {ROLE_LABELS[r]}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <Badge tone="sky">{ROLE_LABELS[m.role]}</Badge>
-                )}
-                {card && (
-                  <label className={styles.teamChip}>
-                    <input
-                      type="checkbox"
-                      checked={card.valid_season === season}
-                      onChange={(e) => void toggleCard(m.id, name, e.target.checked)}
-                    />
-                    Inscrit {season} · n° {formatMemberNumber(card.member_number)}
-                  </label>
-                )}
-                {m.role === 'coach' && (
-                  <fieldset className={styles.coachTeams}>
-                    <legend>Équipes confiées à {name}</legend>
-                    {(teams.data ?? []).map((team) => (
-                      <label key={team.id} className={styles.teamChip}>
-                        <input
-                          type="checkbox"
-                          checked={myTeams.has(team.id)}
-                          onChange={(e) => void toggleTeam(team.id, m.id, name, e.target.checked)}
-                        />
-                        {team.name}
-                      </label>
-                    ))}
-                    {myTeams.size === 0 && <span className={uiStyles.hint}>Aucune équipe pour l’instant.</span>}
-                  </fieldset>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </Card>
   )
 }

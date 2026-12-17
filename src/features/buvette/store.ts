@@ -1,9 +1,14 @@
 /**
- * Buvette : produits et ventes enregistrés sur l'appareil (IndexedDB), sans compte ni réseau.
+ * Buvette. Les produits sont communs à tout le club (base), avec une copie sur l'appareil pour
+ * encaisser sans réseau. Les ventes restent sur l'appareil (IndexedDB).
  */
 import { createStore, get, set, update } from 'idb-keyval'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Json } from '../../lib/database.types'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../auth/authContext'
 import { newId } from '../tactics/logic'
+import { useBuvetteAccess } from './access'
 import { DEFAULT_PRODUCTS, type PaymentMethod, type Product, type Sale, type SaleLine } from './logic'
 
 const db = createStore('fc-bogny', 'local')
@@ -50,8 +55,27 @@ export async function loadProducts(): Promise<Product[]> {
   return raw.map(asProduct).filter((p): p is Product => p !== null)
 }
 
-export async function saveProducts(products: Product[]): Promise<void> {
+export async function saveLocalProducts(products: Product[]): Promise<void> {
   await set(PRODUCTS, products, db)
+}
+
+/** Liste du club, ou null si elle n'a encore jamais été enregistrée. */
+async function fetchClubProducts(): Promise<Product[] | null> {
+  const { data, error } = await supabase!.from('buvette_catalog').select('products').eq('id', 1).maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  return (Array.isArray(data.products) ? data.products : []).map(asProduct).filter((p): p is Product => p !== null)
+}
+
+async function saveClubProducts(products: Product[]): Promise<void> {
+  const { error } = await supabase!.from('buvette_catalog').upsert({ id: 1, products: products as unknown as NonNullable<Json> })
+  if (error) throw error
+}
+
+/** Dirigeants : enregistre pour tout le club, puis sur l'appareil. */
+export async function saveProducts(products: Product[]): Promise<void> {
+  if (supabase) await saveClubProducts(products)
+  await saveLocalProducts(products)
 }
 
 export async function loadSales(): Promise<Sale[]> {
@@ -72,8 +96,31 @@ export async function deleteSale(id: string): Promise<void> {
 
 const local = { networkMode: 'always' as const, staleTime: Infinity }
 
+/** Produits à vendre : la copie de l'appareil tout de suite, remplacée par la liste du club dès qu'elle arrive. */
 export function useProducts() {
-  return useQuery({ queryKey: ['buvette', 'products'], queryFn: loadProducts, ...local })
+  const qc = useQueryClient()
+  const { isStaff, session } = useAuth()
+  const access = useBuvetteAccess()
+  const onDevice = useQuery({ queryKey: ['buvette', 'products'], queryFn: loadProducts, ...local })
+  const club = useQuery({
+    queryKey: ['buvette', 'club-products', isStaff],
+    enabled: Boolean(supabase && session) && access === 'oui',
+    staleTime: 60_000,
+    queryFn: async (): Promise<Product[]> => {
+      // D'abord la copie de l'appareil : finie après, elle écraserait la liste du club
+      const own = await qc.ensureQueryData({ queryKey: ['buvette', 'products'], queryFn: loadProducts, ...local })
+      let products = await fetchClubProducts()
+      if (products === null) {
+        // Première fois : la liste déjà réglée sur ce téléphone devient celle du club
+        products = own
+        if (isStaff) await saveClubProducts(products)
+      }
+      await saveLocalProducts(products)
+      qc.setQueryData(['buvette', 'products'], products)
+      return products
+    },
+  })
+  return { products: onDevice.data, isPending: onDevice.isPending, syncing: club.fetchStatus === 'fetching' && club.isPending, offline: club.isError || club.fetchStatus === 'paused' }
 }
 
 export function useSales() {
@@ -82,7 +129,7 @@ export function useSales() {
 
 export function useSaveProducts() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: saveProducts, networkMode: 'always', onSuccess: () => qc.invalidateQueries({ queryKey: ['buvette', 'products'] }) })
+  return useMutation({ mutationFn: saveProducts, networkMode: 'always', onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['buvette', 'products'] }), qc.invalidateQueries({ queryKey: ['buvette', 'club-products'] })]) })
 }
 
 export function useAddSale() {

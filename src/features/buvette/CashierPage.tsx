@@ -4,6 +4,7 @@ import { BarChart3, CheckCircle2, Minus, Plus, Settings2, Trash2 } from 'lucide-
 import { Button, Field, Input, Notice, Page, PageHeader, Segmented, Sheet, Spinner } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
 import { formatCents, parseEuros } from '../../lib/money'
+import { useAuth } from '../auth/authContext'
 import { newId } from '../tactics/logic'
 import {
   METHOD_LABELS,
@@ -29,7 +30,8 @@ function newSale(lines: Cart, method: PaymentMethod, receivedCents: number | nul
 
 /** Caisse : gros boutons, panier, encaissement et rendu de monnaie. Fonctionne hors ligne. */
 export function CashierPage() {
-  const products = useProducts()
+  const { products, isPending } = useProducts()
+  const { isStaff } = useAuth()
   const addSale = useAddSale()
   const [cart, setCart] = useState<Cart>([])
   const [paying, setPaying] = useState(false)
@@ -41,8 +43,8 @@ export function CashierPage() {
     return () => clearTimeout(t)
   }, [done])
 
-  if (products.isPending) return <Spinner />
-  const active = (products.data ?? []).filter((p) => p.active)
+  if (isPending) return <Spinner />
+  const active = (products ?? []).filter((p) => p.active)
   const total = cartTotal(cart)
   const count = cartCount(cart)
   const qtyOf = (id: string) => cart.find((l) => l.productId === id)?.qty ?? 0
@@ -57,17 +59,19 @@ export function CashierPage() {
 
   return (
     <Page>
-      <PageHeader title="Buvette" subtitle="Touche un produit pour l’ajouter. Tout est enregistré sur ce téléphone, même sans réseau." />
+      <PageHeader title="Buvette" subtitle="Touche un produit pour l’ajouter. La caisse marche même sans réseau." />
 
       <nav className={styles.links} aria-label="Buvette">
         <Link to="/buvette/bilan" className={`${uiStyles.button} ${uiStyles.secondary} ${uiStyles.small}`}>
           <BarChart3 size={18} aria-hidden="true" />
           Bilan du jour
         </Link>
-        <Link to="/buvette/produits" className={`${uiStyles.button} ${uiStyles.ghost} ${uiStyles.small}`}>
-          <Settings2 size={18} aria-hidden="true" />
-          Produits et prix
-        </Link>
+        {isStaff && (
+          <Link to="/buvette/produits" className={`${uiStyles.button} ${uiStyles.ghost} ${uiStyles.small}`}>
+            <Settings2 size={18} aria-hidden="true" />
+            Produits et prix
+          </Link>
+        )}
       </nav>
 
       {done && (
@@ -78,7 +82,7 @@ export function CashierPage() {
 
       {active.length === 0 ? (
         <Notice>
-          Aucun produit en vente. <Link to="/buvette/produits">Ajoute tes produits et leurs prix</Link>.
+          Aucun produit en vente. {isStaff ? <Link to="/buvette/produits">Ajoute les produits et leurs prix</Link> : 'Demande à un dirigeant de les ajouter'}.
         </Notice>
       ) : (
         <ul className={styles.grid}>

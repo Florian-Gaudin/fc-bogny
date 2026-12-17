@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { ClipboardPaste, Trash2, UserPlus, X } from 'lucide-react'
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Spinner, TextArea } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
-import { friendlyError } from '../../lib/errors'
-import { fetchRoster, saveRoster, useManagedTeams } from './clubApi'
 import { newId, parsePlayerLines, type Squad } from './logic'
 import { putSquad, removeSquad, useLineups, useSquads } from './store'
 import styles from './Tactics.module.css'
@@ -34,7 +32,6 @@ function LocalSquad({ squad }: { squad: Squad }) {
     <SquadEditor
       key={squad.id}
       initial={squad}
-      shared={false}
       linkedLineups={(lineups.data ?? []).filter((l) => l.squadId === squad.id).length}
       persist={(s) => putSquad(s).then(refresh)}
       remove={() => removeSquad(squad.id).then(refresh)}
@@ -42,40 +39,14 @@ function LocalSquad({ squad }: { squad: Squad }) {
   )
 }
 
-/** Effectif d'une équipe du club : partagé entre ses coachs et les dirigeants. */
-export function ClubSquadPage() {
-  const { teamId = '' } = useParams()
-  const teams = useManagedTeams()
-  const team = teams.data?.find((t) => String(t.id) === teamId)
-  const roster = useQuery({
-    queryKey: ['tactics', 'club', 'roster', teamId],
-    enabled: !!team,
-    queryFn: () => fetchRoster(team!),
-    staleTime: Infinity,
-    gcTime: 0,
-  })
-  if (teams.isPending || (team && roster.isPending)) return <Spinner />
-  if (!team || roster.isError || !roster.data) {
-    return (
-      <Page>
-        <PageHeader title="Effectif" back={{ to: '/compo', label: 'Compos' }} />
-        <Notice tone={roster.isError ? 'error' : 'info'}>{roster.isError ? friendlyError(roster.error) : 'Cette équipe ne t’est pas confiée.'}</Notice>
-      </Page>
-    )
-  }
-  return <SquadEditor key={team.id} initial={roster.data} shared persist={saveRoster} />
-}
-
 interface SquadEditorProps {
   initial: Squad
-  shared: boolean
   persist: (squad: Squad) => Promise<void>
-  /** Absent : l'effectif ne se supprime pas (équipe du club). */
-  remove?: () => Promise<void>
-  linkedLineups?: number
+  remove: () => Promise<void>
+  linkedLineups: number
 }
 
-function SquadEditor({ initial, shared, persist, remove, linkedLineups = 0 }: SquadEditorProps) {
+function SquadEditor({ initial, persist, remove, linkedLineups }: SquadEditorProps) {
   const navigate = useNavigate()
   const [squad, setSquad] = useState(initial)
   const [saveError, setSaveError] = useState(false)
@@ -132,15 +103,13 @@ function SquadEditor({ initial, shared, persist, remove, linkedLineups = 0 }: Sq
 
   return (
     <Page>
-      <PageHeader title={squad.name || 'Effectif'} subtitle={`${squad.players.length} joueur(s) · ${shared ? 'partagé avec les responsables de l’équipe' : 'enregistré sur ce téléphone'}`} back={{ to: '/compo', label: 'Compos' }} />
+      <PageHeader title={squad.name || 'Effectif'} subtitle={`${squad.players.length} joueur(s) · enregistré sur ce téléphone`} back={{ to: '/compo', label: 'Compos' }} />
 
-      {!shared && (
-        <Card title="Nom">
-          <Field label="Nom de l’effectif">
-            {(a) => <Input {...a} value={squad.name} maxLength={40} onChange={(e) => setSquad((s) => ({ ...s, name: e.target.value }))} />}
-          </Field>
-        </Card>
-      )}
+      <Card title="Nom">
+        <Field label="Nom de l’effectif">
+          {(a) => <Input {...a} value={squad.name} maxLength={40} onChange={(e) => setSquad((s) => ({ ...s, name: e.target.value }))} />}
+        </Field>
+      </Card>
 
       <Card title="Joueurs">
         {squad.players.length === 0 && <p className={uiStyles.hint}>Aucun joueur pour l’instant.</p>}
@@ -199,9 +168,9 @@ function SquadEditor({ initial, shared, persist, remove, linkedLineups = 0 }: Sq
         )}
       </Card>
 
-      {saveError && <Notice tone="error">L’effectif n’a pas pu être enregistré{shared ? ' : vérifie le réseau' : ''}. Tes modifications sont gardées tant que la page reste ouverte.</Notice>}
+      {saveError && <Notice tone="error">L’effectif n’a pas pu être enregistré. Tes modifications sont gardées tant que la page reste ouverte.</Notice>}
 
-      {!remove ? null : confirmDelete ? (
+      {confirmDelete ? (
         <Notice tone="error">
           Supprimer l’effectif « {squad.name} »{used > 0 ? ` et ses ${used} compo(s)` : ''} ?
           <span className={styles.actionRow} style={{ marginTop: 'var(--space-3)' }}>

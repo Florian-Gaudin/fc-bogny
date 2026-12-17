@@ -7,9 +7,9 @@ import {
   createClubLineup,
   deleteClubLineup,
   fetchClubLineup,
+  addRosterPlayer,
   fetchRoster,
   saveClubLineup,
-  saveRoster,
   setClubFavorite,
   useManagedTeams,
 } from './clubApi'
@@ -94,9 +94,11 @@ export function ClubBoardPage() {
       squad={squad}
       shared
       backTo={BACK}
-      squadLink={`/compo/equipe/${squad.id}`}
+      squadLink={`/effectifs?equipe=${squad.id}`}
       persist={(l) => saveClubLineup(l).then(refresh)}
-      persistSquad={saveRoster}
+      persistSquad={(_, added) =>
+        addRosterPlayer(Number(squad.id), added).then(() => queryClient.invalidateQueries({ queryKey: ['members'] }))
+      }
       persistFavorite={(f) => setClubFavorite(lineup.id, f).then(refresh)}
       duplicate={(copy) =>
         createClubLineup(copy)

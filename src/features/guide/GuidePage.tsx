@@ -59,7 +59,7 @@ function Guide() {
           <li>
             <strong>Invite {isPresident ? 'tes dirigeants et tes coachs' : 'tes joueurs et tes coachs'}</strong>
             <span>Crée un lien et envoie-le sur WhatsApp. La personne reçoit tout de suite le bon rôle.</span>
-            <Go to="/admin/membres">Inviter</Go>
+            <Go to="/admin/invitations">Inviter</Go>
           </li>
           <li>
             <strong>Affiche le QR code au club-house</strong>
@@ -68,7 +68,7 @@ function Guide() {
           </li>
           <li>
             <strong>Règle les prix de la buvette</strong>
-            <span>À faire sur le téléphone ou la tablette qui servira de caisse.</span>
+            <span>Ils sont valables pour tous les téléphones de la buvette.</span>
             <Go to="/buvette/produits">Produits et prix</Go>
           </li>
         </ol>
@@ -88,24 +88,42 @@ function Guide() {
           <Go to="/admin/matchs">Gérer les matchs</Go>
         </Topic>
 
+        <Topic title="Les effectifs">
+          <p>
+            Une fiche par personne : équipe, téléphone, parents, droit à l’image. Pour aller vite, importe une liste copiée depuis Excel ou
+            Footclubs. Les compos reprennent ces joueurs.
+          </p>
+          <p>Le filtre « À vérifier » montre ce qui manque, par exemple les accords photo à demander.</p>
+          <Go to="/effectifs">Voir les effectifs</Go>
+          <Go to="/effectifs/import">Importer une liste</Go>
+        </Topic>
+
+        <Topic title="Les comptes et les accès">
+          <p>
+            Un compte, c’est quelqu’un qui se connecte à l’app. Depuis sa page, tu changes son rôle, tu lui ouvres la buvette, tu le relies à sa
+            fiche, ou tu le suspends.
+          </p>
+          <Go to="/admin/comptes">Gérer les comptes</Go>
+        </Topic>
+
         <Topic title="Les cartes de membre">
           <p>
-            Chaque compte a sa carte. Elle devient valide quand tu coches « Inscrit » à côté du nom, et elle est à renouveler chaque 1er juillet.
+            Chaque compte a sa carte. Elle devient valide quand tu coches « Inscrit » sur son compte, et elle est à renouveler chaque 1er juillet.
           </p>
           <p>Pour contrôler une carte, scanne son QR code avec l’appareil photo. Tu dois être connecté dans le navigateur qui s’ouvre.</p>
-          <Go to="/admin/membres">Voir les membres</Go>
+          <Go to="/admin/comptes?carte=a-valider">Cartes à valider</Go>
         </Topic>
 
         <Topic title="Les compos et les coachs">
           <p>
-            Donne le rôle « Coach » à une personne, puis coche ses équipes sous son nom. Elle prépare alors leurs compos et les partage en image. Toi,
+            Donne le rôle « Coach » à une personne depuis son compte, puis coche ses équipes. Elle prépare alors leurs compos et les partage en image. Toi,
             tu vois celles de toutes les équipes.
           </p>
           <Go to="/compo">Ouvrir les compos</Go>
         </Topic>
 
         <Topic title="La buvette">
-          <p>La caisse marche sans réseau et sans compte. Elle calcule la monnaie à rendre et fait le bilan de la journée, exportable vers Excel.</p>
+          <p>Donne l’accès « Buvette » aux bénévoles, depuis leur compte. Les produits et les prix sont les mêmes sur tous les téléphones. La caisse marche sans réseau, calcule la monnaie à rendre et fait le bilan de la journée, exportable vers Excel.</p>
           <p>
             <strong>Les ventes restent sur l’appareil qui encaisse</strong> : utilise toujours le même, et exporte le bilan en fin de journée.
           </p>

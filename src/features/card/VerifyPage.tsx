@@ -37,7 +37,7 @@ function Verify() {
     document.title = 'Vérification de carte'
   }, [])
 
-  const header = <PageHeader title="Vérification" back={{ to: '/admin/membres', label: 'Membres' }} />
+  const header = <PageHeader title="Vérification" back={{ to: '/admin/comptes', label: 'Comptes' }} />
   if (readable && isPending) return <Spinner />
   if (isError) {
     return (

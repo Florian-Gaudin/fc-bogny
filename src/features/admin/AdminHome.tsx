@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BookOpen, CalendarDays, ChevronRight, RefreshCw, Shirt, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronRight, Link2, RefreshCw, Shirt, UserCog, Users } from 'lucide-react'
 import { Page, PageHeader } from '../../components/ui'
 import { RequireStaff } from '../auth/guards'
 import styles from './admin.module.css'
@@ -8,7 +8,9 @@ const SECTIONS = [
   { to: '/admin/matchs', label: 'Matchs', hint: 'Créer, modifier, importer le calendrier', icon: CalendarDays },
   { to: '/admin/fff', label: 'Synchroniser avec la FFF', hint: 'Dates, horaires et scores officiels', icon: RefreshCw },
   { to: '/admin/equipes', label: 'Équipes', hint: 'Seniors, jeunes… et leur championnat', icon: Shirt },
-  { to: '/admin/membres', label: 'Membres et invitations', hint: 'Inviter, voir les comptes, changer les rôles', icon: Users },
+  { to: '/effectifs', label: 'Effectifs', hint: 'Joueurs, parents, contacts et équipes', icon: Users },
+  { to: '/admin/comptes', label: 'Comptes', hint: 'Rôles, cartes, accès, suspension', icon: UserCog },
+  { to: '/admin/invitations', label: 'Inviter', hint: 'Créer un lien pour rejoindre l’app', icon: Link2 },
   { to: '/guide', label: 'Guide', hint: 'Le mode d’emploi de l’app, sur une page', icon: BookOpen },
 ]
 

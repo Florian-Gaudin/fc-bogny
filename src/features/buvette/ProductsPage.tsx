@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Save, X } from 'lucide-react'
 import { Button, Card, Input, Notice, Page, PageHeader, Spinner } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
+import { friendlyError } from '../../lib/errors'
 import { centsToDecimal, parseEuros } from '../../lib/money'
+import { RequireStaff } from '../auth/guards'
 import { newId } from '../tactics/logic'
 import { DEFAULT_PRODUCTS, type Product } from './logic'
 import { useProducts, useSaveProducts } from './store'
@@ -18,11 +20,20 @@ interface Row {
 
 const toRow = (p: Product): Row => ({ id: p.id, name: p.name, price: centsToDecimal(p.priceCents), emoji: p.emoji, active: p.active })
 
-/** Produits et prix de la caisse, dans l'ordre d'affichage. */
+/** Produits et prix de la caisse, dans l'ordre d'affichage (dirigeants). */
 export function ProductsPage() {
-  const products = useProducts()
-  if (products.isPending) return <Spinner />
-  return <ProductsEditor key={(products.data ?? []).map((p) => p.id).join()} initial={(products.data ?? []).map(toRow)} />
+  return (
+    <RequireStaff>
+      <Products />
+    </RequireStaff>
+  )
+}
+
+function Products() {
+  const { products, isPending, syncing } = useProducts()
+  // On attend la liste du club : modifier une copie ancienne écraserait les prix des autres
+  if (isPending || syncing) return <Spinner />
+  return <ProductsEditor key={(products ?? []).map((p) => p.id).join()} initial={(products ?? []).map(toRow)} />
 }
 
 function ProductsEditor({ initial }: { initial: Row[] }) {
@@ -51,14 +62,17 @@ function ProductsEditor({ initial }: { initial: Row[] }) {
       return
     }
     const products: Product[] = rows.map((r) => ({ id: r.id, name: r.name.trim().slice(0, 30), priceCents: parseEuros(r.price)!, emoji: r.emoji.trim().slice(0, 8), active: r.active }))
-    save.mutate(products, { onSuccess: () => setMessage({ tone: 'success', text: 'Produits enregistrés sur ce téléphone.' }) })
+    save.mutate(products, {
+      onSuccess: () => setMessage({ tone: 'success', text: 'Enregistré pour toute la buvette. Les autres téléphones se mettent à jour à l’ouverture de la caisse.' }),
+      onError: (err) => setMessage({ tone: 'error', text: `Produits non enregistrés. ${friendlyError(err)}` }),
+    })
   }
 
   return (
     <Page>
       <PageHeader
         title="Produits et prix"
-        subtitle="Les ventes déjà faites gardent leur prix : changer un prix ne modifie pas les bilans passés."
+        subtitle="La même liste pour tous les téléphones de la buvette. Les ventes déjà faites gardent leur prix."
         back={{ to: '/buvette', label: 'Caisse' }}
       />
 

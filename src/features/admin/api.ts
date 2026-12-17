@@ -90,29 +90,8 @@ export async function deleteMatch(id: number): Promise<void> {
 /* ---------- Membres et invitations ---------- */
 
 export type Invitation = Tables<'invitations'>
-export type Member = {
-  id: string
-  email: string
-  first_name: string | null
-  last_name: string | null
-  role: Tables<'profiles'>['role']
-  created_at: string
-  last_sign_in_at: string | null
-}
-
-export function useMembers() {
-  return useQuery({
-    queryKey: ['admin', 'members'],
-    queryFn: async (): Promise<Member[]> => {
-      const { data, error } = await client().rpc('club_members')
-      if (error) throw error
-      return data
-    },
-  })
-}
-
 /** Changement de rôle contrôlé en base (dirigeant : supporter, joueur, coach ; président : tous). */
-export async function updateMemberRole(id: string, role: Member['role']): Promise<void> {
+export async function updateMemberRole(id: string, role: Tables<'profiles'>['role']): Promise<void> {
   const { error } = await client().rpc('set_member_role', { p_user: id, p_role: role })
   if (error) throw error
 }

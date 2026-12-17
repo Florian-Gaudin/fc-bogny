@@ -6,6 +6,15 @@ const DATABASE_MESSAGES = [
   'Réservé aux',
   'Connexion requise',
   'Profil introuvable',
+  'Un dirigeant ne peut',
+  'Membre introuvable',
+  'Fiche introuvable',
+  'Cette personne n',
+  'Choisis au moins',
+  'Ce compte est',
+  'Impossible sur ton',
+  'Quatre parents',
+  'Import limité',
 ]
 
 interface ErrorLike {
@@ -50,6 +59,7 @@ export function friendlyError(error: unknown): string {
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
     return 'Adresse ou mot de passe incorrect. Tu peux aussi recevoir un code par e-mail.'
   }
+  if (code === 'user_banned' || /user is banned/i.test(message)) return 'Ton compte est suspendu. Contacte un dirigeant du club.'
   if (code === 'weak_password') return 'Ce mot de passe est trop simple : choisis-en un plus long.'
   if (code === 'same_password') return 'C’est déjà ton mot de passe actuel.'
   if (code === 'email_exists' || code === 'user_already_exists') return 'Cette adresse est déjà utilisée par un autre compte.'

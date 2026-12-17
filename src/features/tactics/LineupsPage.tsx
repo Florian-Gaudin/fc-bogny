@@ -134,11 +134,11 @@ function ClubLineups() {
         <ul className={styles.rows}>
           {teamList.map((t) => (
             <li key={t.id}>
-              <Link to={`/compo/equipe/${t.id}`} className={styles.row}>
+              <Link to={`/effectifs?equipe=${t.id}`} className={styles.row}>
                 <Users size={22} aria-hidden="true" />
                 <span className={styles.rowText}>
                   <span className={styles.rowTitle}>{t.name}</span>
-                  <span className={styles.rowMeta}>Joueurs et numéros de l’équipe</span>
+                  <span className={styles.rowMeta}>Joueurs, numéros et contacts</span>
                 </span>
                 <ChevronRight size={20} aria-hidden="true" />
               </Link>
