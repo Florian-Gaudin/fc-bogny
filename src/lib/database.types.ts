@@ -577,6 +577,67 @@ export type Database = {
           },
         ]
       }
+      news: {
+        Row: {
+          author_id: string | null
+          body: string
+          category: string
+          cover_alt: string | null
+          cover_path: string | null
+          created_at: string
+          event_at: string | null
+          event_place: string | null
+          id: string
+          image_consent: boolean
+          is_example: boolean
+          photos: string[]
+          pinned: boolean
+          published_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body?: string
+          category?: string
+          cover_alt?: string | null
+          cover_path?: string | null
+          created_at?: string
+          event_at?: string | null
+          event_place?: string | null
+          id?: string
+          image_consent?: boolean
+          is_example?: boolean
+          photos?: string[]
+          pinned?: boolean
+          published_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          category?: string
+          cover_alt?: string | null
+          cover_path?: string | null
+          created_at?: string
+          event_at?: string | null
+          event_place?: string | null
+          id?: string
+          image_consent?: boolean
+          is_example?: boolean
+          photos?: string[]
+          pinned?: boolean
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profile_photos: {
         Row: {
           image: string

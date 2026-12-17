@@ -19,6 +19,7 @@ import { MatchesPage } from './features/matches/MatchesPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
+import { NewsArticlePage, NewsListPage } from './features/news/NewsPages'
 import { StandingsPage } from './features/standings/StandingsPage'
 
 export const router = createHashRouter([
@@ -69,6 +70,13 @@ export const router = createHashRouter([
       { path: 'admin/comptes/:id', lazy: () => import('./features/accounts/AccountDetailPage') },
       { path: 'admin/invitations', lazy: () => import('./features/admin/InvitationsPage') },
       { path: 'admin/membres', element: <Navigate to="/admin/comptes" replace /> },
+
+      // Actualités
+      { path: 'actus', element: <NewsListPage /> },
+      { path: 'actus/:id', element: <NewsArticlePage /> },
+      { path: 'admin/actus', lazy: () => import('./features/news/NewsAdminPage') },
+      { path: 'admin/actus/:id', lazy: () => import('./features/news/NewsEditorPage') },
+      { path: 'admin/actus/:id/reseaux', lazy: () => import('./features/news/SocialPage') },
 
       // Effectifs : dirigeants et coachs
       { path: 'effectifs', lazy: () => import('./features/members/MembersPage') },

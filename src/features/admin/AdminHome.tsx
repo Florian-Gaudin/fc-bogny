@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
-import { BookOpen, CalendarDays, ChevronRight, Link2, RefreshCw, Shirt, UserCog, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronRight, Link2, Newspaper, RefreshCw, Shirt, UserCog, Users } from 'lucide-react'
 import { Page, PageHeader } from '../../components/ui'
 import { RequireStaff } from '../auth/guards'
 import styles from './admin.module.css'
 
 const SECTIONS = [
+  { to: '/admin/actus', label: 'Actus', hint: 'Écrire, publier, partager sur les réseaux', icon: Newspaper },
   { to: '/admin/matchs', label: 'Matchs', hint: 'Créer, modifier, importer le calendrier', icon: CalendarDays },
   { to: '/admin/fff', label: 'Synchroniser avec la FFF', hint: 'Dates, horaires et scores officiels', icon: RefreshCw },
   { to: '/admin/equipes', label: 'Équipes', hint: 'Seniors, jeunes… et leur championnat', icon: Shirt },
