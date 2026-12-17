@@ -23,6 +23,6 @@ export const MODULES: AppModule[] = [
   { path: '/carte', label: 'Ma carte', description: 'Carte de membre', icon: IdCard, ready: true },
   { path: '/installer', label: 'Installer l’app', description: 'Sur ton téléphone', icon: Smartphone, ready: true },
   { path: '/reglages', label: 'Réglages', description: 'Logo et couleurs', icon: Palette, ready: true, audience: 'dirigeants' },
-  { path: '/vestiaire', label: 'Vestiaire des idées', description: 'La suite de l’app, avec toi', icon: Gift, ready: true, audience: 'dirigeants' },
+  { path: '/vestiaire', label: 'Vestiaire des idées', description: 'La suite de l’app, avec toi', icon: Gift, ready: true },
   { path: '/guide', label: 'Guide', description: 'Le mode d’emploi', icon: BookOpen, ready: true, audience: 'dirigeants' },
 ]

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Heart, Plus, Send, Share2, ShieldCheck, X } from 'lucide-react'
 import { ClubLogo } from '../../components/ClubLogo'
@@ -9,37 +9,34 @@ import { shareOrCopy } from '../../lib/share'
 import { keepPunctuation } from '../../lib/text'
 import { useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/authContext'
-import { RequireStaff } from '../auth/guards'
 import { displayName } from '../auth/roles'
 import { useClubIdentity } from '../club/api'
-import { saveWishlist, useWishlists, type Wishlist } from './api'
+import { readDraft, saveWishlist, useWishlists, writeDraft, type Wishlist } from './api'
 import { DEMOS } from './demoMap'
 import styles from './GiftPage.module.css'
 import { FIELD, IDEAS, ROLES, ideaById, picksText, swapPicks, type IdeaRole } from './ideas'
 
+/** Ouvert à tous : sans compte, on compose son onze et on se connecte pour l'envoyer. */
 export function Component() {
-  return (
-    <RequireStaff>
-      <Loader />
-    </RequireStaff>
-  )
-}
-
-function Loader() {
-  const { user } = useAuth()
-  const { data, isPending } = useWishlists()
-  if (isPending || !user) return <Spinner />
+  const { loading, user } = useAuth()
+  const { data, isPending } = useWishlists(Boolean(user))
+  if (loading || (user && isPending)) return <Spinner />
+  if (!user) return <Gift userId={null} saved={readDraft()} others={[]} />
   // Sans réseau, la visite reste possible : seuls les choix ne s'enregistrent pas
-  return <Gift userId={user.id} saved={data?.find((w) => w.profileId === user.id) ?? null} others={(data ?? []).filter((w) => w.profileId !== user.id && w.sentAt)} />
+  const saved = data?.find((w) => w.profileId === user.id) ?? null
+  return <Gift userId={user.id} saved={saved ?? readDraft()} others={(data ?? []).filter((w) => w.profileId !== user.id && w.sentAt)} />
 }
 
 type Scene = 'entree' | 'idees' | 'onze'
 
 /** Le vestiaire des idées : on regarde, on garde, on compose son onze. */
-function Gift({ userId, saved, others }: { userId: string; saved: Wishlist | null; others: Wishlist[] }) {
+function Gift({ userId, saved, others }: { userId: string | null; saved: Wishlist | null; others: Wishlist[] }) {
   const club = useClubIdentity()
   const queryClient = useQueryClient()
-  const [scene, setScene] = useState<Scene>('entree')
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  // Retour de connexion : on revient droit sur le onze à envoyer
+  const [scene, setScene] = useState<Scene>(() => (params.has('onze') ? 'onze' : 'entree'))
   const [role, setRole] = useState<IdeaRole | null>(null)
   const [index, setIndex] = useState(0)
   const [picks, setPicks] = useState<string[]>(saved?.picks ?? [])
@@ -65,12 +62,20 @@ function Gift({ userId, saved, others }: { userId: string; saved: Wishlist | nul
       first.current = false
       return
     }
-    const t = window.setTimeout(() => void saveWishlist(userId, picks, note, false).catch(() => undefined), 800)
+    const t = window.setTimeout(() => {
+      writeDraft(picks, note)
+      if (userId) void saveWishlist(userId, picks, note, false).catch(() => undefined)
+    }, 800)
     return () => window.clearTimeout(t)
   }, [picks, note, userId])
 
   async function send() {
     setError(null)
+    if (!userId) {
+      writeDraft(picks, note)
+      void navigate(`/connexion?retour=${encodeURIComponent('/vestiaire?onze')}`)
+      return
+    }
     try {
       await saveWishlist(userId, picks, note, true)
       await queryClient.invalidateQueries({ queryKey: ['wishlists'] })
@@ -118,6 +123,7 @@ function Gift({ userId, saved, others }: { userId: string; saved: Wishlist | nul
           picks={picks}
           note={note}
           sent={sent}
+          signedIn={Boolean(userId)}
           error={error}
           onPicks={(p) => {
             setPicks(p)
@@ -316,6 +322,7 @@ interface ElevenProps {
   picks: string[]
   note: string
   sent: boolean
+  signedIn: boolean
   error: string | null
   onPicks: (picks: string[]) => void
   onNote: (note: string) => void
@@ -323,7 +330,7 @@ interface ElevenProps {
   onBack: () => void
 }
 
-function Eleven({ picks, note, sent, error, onPicks, onNote, onSend, onBack }: ElevenProps) {
+function Eleven({ picks, note, sent, signedIn, error, onPicks, onNote, onSend, onBack }: ElevenProps) {
   const [selected, setSelected] = useState<number | null>(null)
   const [shared, setShared] = useState<string | null>(null)
 
@@ -431,7 +438,7 @@ function Eleven({ picks, note, sent, error, onPicks, onNote, onSend, onBack }: E
       ) : (
         <button type="button" className={styles.main} disabled={picks.length === 0} onClick={onSend}>
           <Send size={20} aria-hidden="true" />
-          Envoyer mon onze
+          {signedIn ? 'Envoyer mon onze' : 'Me connecter pour l’envoyer'}
         </button>
       )}
       <button type="button" className={styles.soft} disabled={picks.length === 0} onClick={() => void share()}>

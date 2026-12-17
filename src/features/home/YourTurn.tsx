@@ -13,7 +13,7 @@ import { useAllNews } from '../news/api'
 import { useClubLineups, useManagedTeams } from '../tactics/clubApi'
 import styles from './HomeRows.module.css'
 import { PileCard } from './Pile'
-import { buildTasks, type TaskIcon } from './tasks'
+import { buildTasks, type Task, type TaskIcon } from './tasks'
 
 const ICONS: Record<TaskIcon, LucideIcon> = { carte: IdCard, photo: ImageOff, score: Trophy, parent: UserRoundPlus, compo: ClipboardList, buvette: Coffee, actu: Newspaper, profil: Camera, fiche: IdCard, cadeau: Gift }
 
@@ -21,12 +21,16 @@ const WEEK = 7 * 86_400_000
 
 /** Accueil, pour les comptes connectés : ce qui les attend, et rien d'autre. */
 export function YourTurn() {
-  const { session } = useAuth()
-  return session ? <Tasks userId={session.user.id} /> : null
+  const { session, available } = useAuth()
+  if (session) return <Tasks userId={session.user.id} />
+  // Sans compte : une seule chose à faire, composer son onze d'idées
+  return available ? <TaskCard tasks={buildTasks(VISITOR)} /> : null
 }
 
+const VISITOR = { now: new Date(0), isStaff: false, isCoach: false, hasBuvette: false, accounts: [], members: [], past: [], upcoming: [], news: [], lineupTeamIds: [], myTeamIds: [], card: null, ideasWaiting: true }
+
 function Tasks({ userId }: { userId: string }) {
-  const { isStaff, isPresident, role } = useAuth()
+  const { isStaff, role } = useAuth()
   const isCoach = role === 'coach'
   const now = useNow(10 * 60_000)
   const accounts = useAccounts(isStaff)
@@ -37,11 +41,11 @@ function Tasks({ userId }: { userId: string }) {
   const lineups = useClubLineups()
   const teams = useManagedTeams()
   const card = useMyCard(userId)
-  const wishlists = useWishlists(isPresident)
+  const wishlists = useWishlists()
   const hasBuvette = useBuvetteAccess() === 'oui'
 
   // On attend d'avoir tout : une liste qui change sous le doigt est pénible
-  const loading = [card, ...(isStaff ? [accounts, members, news] : []), ...(isPresident ? [wishlists] : []), ...(isCoach ? [members, lineups, teams] : [])].some((q) => q.isLoading)
+  const loading = [card, ...(isStaff ? [accounts, members, news] : []), wishlists, ...(isCoach ? [members, lineups, teams] : [])].some((q) => q.isLoading)
   if (loading) return null
 
   const tasks = buildTasks({
@@ -56,10 +60,14 @@ function Tasks({ userId }: { userId: string }) {
     news: news.data ?? [],
     lineupTeamIds: (lineups.data ?? []).filter((l) => now.getTime() - l.updatedAt < WEEK).map((l) => Number(l.squadId)),
     myTeamIds: isCoach ? (teams.data ?? []).map((t) => t.id) : [],
-    ideasWaiting: isPresident && wishlists.isSuccess && !wishlists.data.some((w) => w.profileId === userId && w.sentAt),
+    ideasWaiting: wishlists.isSuccess && !wishlists.data.some((w) => w.profileId === userId && w.sentAt),
     card: card.data ? { valid: cardStatus(card.data.validSeason, now) === 'valide', hasPhoto: card.data.photo !== null } : null,
   })
 
+  return <TaskCard tasks={tasks} />
+}
+
+function TaskCard({ tasks }: { tasks: Task[] }) {
   return (
     <PileCard id="your-turn-title" tone="clair" title="À toi de jouer">
       {tasks.length === 0 ? (
