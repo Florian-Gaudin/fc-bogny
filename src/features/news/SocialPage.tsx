@@ -5,12 +5,13 @@ import { Button, Card, Field, Notice, Page, PageHeader, Segmented, Spinner, Text
 import { uiStyles } from '../../components/ui/styles'
 import { CLUB_ASSETS } from '../../config/club'
 import { friendlyError } from '../../lib/errors'
-import { appLink, copyText } from '../../lib/share'
+import { copyText } from '../../lib/share'
 import { plainText } from '../../lib/text'
 import { RequireStaff } from '../auth/guards'
 import { useClubIdentity } from '../club/api'
 import { downloadBlob } from '../tactics/exportImage'
 import { newsImageUrl, useNewsItem } from './api'
+import { newsLink } from './link'
 import { socialText, type News } from './logic'
 import styles from './News.module.css'
 import { renderSocialImage, type SocialFormat, type SocialStyle } from './socialImage'
@@ -43,7 +44,7 @@ function Social({ news }: { news: News }) {
   const club = useClubIdentity()
   const [format, setFormat] = useState<SocialFormat>('publication')
   const [style, setStyle] = useState<SocialStyle>(news.category === 'evenement' && news.coverPath ? 'seule' : 'habillee')
-  const [text, setText] = useState(() => socialText(news, club.shortName, news.isExample ? '' : appLink(`/actus/${news.id}`)))
+  const [text, setText] = useState(() => socialText(news, club.shortName, news.isExample ? '' : newsLink(news.id)))
   const [focus, setFocus] = useState<'0' | '0.5' | '1'>('0.5')
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null)
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)

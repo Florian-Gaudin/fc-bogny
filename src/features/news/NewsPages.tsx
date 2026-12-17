@@ -6,7 +6,7 @@ import { buttonClass } from '../../components/ui/styles'
 import { formatMatchDay, formatTime } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
 import { googleMapsUrl } from '../../lib/maps'
-import { appLink, shareOrCopy } from '../../lib/share'
+import { appLink } from '../../lib/share'
 import { useAuth } from '../auth/authContext'
 import { useClubIdentity } from '../club/api'
 import { buildIcs, downloadIcs } from '../matches/calendar'
@@ -15,6 +15,7 @@ import { CATEGORY_LABELS, type Category, type News } from './logic'
 import styles from './News.module.css'
 import { NewsBody } from './NewsBody'
 import { NewsCard } from './NewsCard'
+import { ShareSheet } from './ShareSheet'
 
 export function NewsListPage() {
   const { isStaff } = useAuth()
@@ -76,17 +77,12 @@ export function NewsArticlePage() {
 function Article({ news: n }: { news: News }) {
   const club = useClubIdentity()
   const { isStaff } = useAuth()
-  const [shared, setShared] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
   const event = n.eventAt ? new Date(n.eventAt) : null
 
   useEffect(() => {
     document.title = `${n.title} · ${club.shortName}`
   }, [n.title, club.shortName])
-
-  async function share() {
-    const r = await shareOrCopy({ title: n.title, text: `${n.title} 👉 ${appLink(`/actus/${n.id}`)}` })
-    setShared(r === 'copied' ? 'Lien copié.' : r === 'failed' ? 'Partage impossible sur cet appareil.' : null)
-  }
 
   return (
     <Page>
@@ -143,11 +139,11 @@ function Article({ news: n }: { news: News }) {
           </ul>
         )}
       </article>
-      <Button block variant="secondary" onClick={() => void share()}>
+      <Button block variant="secondary" onClick={() => setSharing(true)}>
         <Share2 size={20} aria-hidden="true" />
         Partager
       </Button>
-      {shared && <Notice tone="success">{shared}</Notice>}
+      <ShareSheet news={n} open={sharing} onClose={() => setSharing(false)} />
       {isStaff && (
         <div className={styles.staff}>
           <Link to={`/admin/actus/${n.id}/reseaux`} className={buttonClass('primary', true)}>

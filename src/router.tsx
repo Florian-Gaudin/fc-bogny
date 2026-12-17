@@ -19,8 +19,12 @@ import { MatchesPage } from './features/matches/MatchesPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
+import { openSharedLink } from './features/news/link'
 import { NewsArticlePage, NewsListPage } from './features/news/NewsPages'
 import { StandingsPage } from './features/standings/StandingsPage'
+
+// Lien d'actu reçu par un réseau social (« ?actu=… ») : traduit avant que le routeur lise l'adresse
+openSharedLink()
 
 export const router = createHashRouter([
   {
