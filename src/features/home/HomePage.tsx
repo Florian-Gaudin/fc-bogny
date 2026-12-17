@@ -2,38 +2,30 @@ import { useEffect } from 'react'
 import { FormStrip } from './FormStrip'
 import { HomeHero } from './HomeHero'
 import { MyTeam } from './MyTeam'
+import { Pile } from './Pile'
 import { YourTurn } from './YourTurn'
-import { StandingsSummary } from '../standings/StandingsSummary'
-import { useAuth } from '../auth/authContext'
+import { StandingsSummary, TeamsSummary } from '../standings/StandingsSummary'
 import { useClubIdentity } from '../club/api'
 import { ClubLife } from '../news/ClubLife'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
   const club = useClubIdentity()
-  const { isStaff } = useAuth()
   useEffect(() => {
     document.title = club.name
   }, [club.name])
 
   return (
     <div className={styles.page}>
-      <HomeHero />
-      <ClubLife />
-      <FormStrip />
-      <StandingsSummary />
-      {/* Un dirigeant voit d'abord ce qu'il a à faire ; les autres, leur équipe */}
-      {isStaff ? (
-        <>
-          <YourTurn />
-          <MyTeam />
-        </>
-      ) : (
-        <>
-          <MyTeam />
-          <YourTurn />
-        </>
-      )}
+      <HomeHero news={<ClubLife />} />
+      {/* Les blocs du bas glissent l'un sur l'autre ; « À toi de jouer » ferme la pile */}
+      <Pile>
+        <FormStrip />
+        <StandingsSummary />
+        <TeamsSummary />
+        <MyTeam />
+        <YourTurn />
+      </Pile>
     </div>
   )
 }

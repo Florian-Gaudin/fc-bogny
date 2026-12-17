@@ -1,33 +1,54 @@
-.table {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: inherit;
-  text-decoration: none;
-}
+/* ---------- Classement de l'équipe première (carte rouge) ---------- */
 
-.tableHead {
+.rank {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
-.tableComp {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
+.huge {
+  flex: none;
+  font-size: 8.5rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 0.78;
+}
+
+.huge sup {
+  font-size: 0.36em;
+  vertical-align: top;
+}
+
+.rank p {
+  padding-bottom: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.points {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
   text-transform: uppercase;
 }
 
-.tableDay {
-  flex: none;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+/* Le chiffre arrive en glissant */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .huge {
+      animation: slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
 }
 
 .rows {
@@ -37,19 +58,24 @@
 
 .row {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) auto 2.75rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-medium);
 }
 
-.rank {
-  color: var(--color-text-muted);
-  font-size: 1.125rem;
-  font-weight: 700;
+.rowRank,
+.pts {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.pts {
+  text-align: right;
 }
 
 .name {
@@ -58,93 +84,68 @@
   white-space: nowrap;
 }
 
-.played {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-.pts {
-  font-size: 1.25rem;
-  font-weight: 800;
-  text-align: right;
-}
-
-/* Le club : bande noire de l'écusson, rang en rouge */
+/* Le club : ligne blanche, rang en rouge */
 .us {
-  background: var(--club-row);
-  color: var(--on-night);
+  background: #ffffff;
+  color: var(--club-ink);
   font-weight: var(--weight-bold);
 }
 
-.us .rank {
-  color: var(--club-row-rank);
+.us .rowRank {
+  color: var(--club-red-strong);
 }
 
-.us .played {
-  color: var(--on-night-muted);
-}
+/* ---------- Toutes les équipes (carte noire) ---------- */
 
-.others {
+.grid {
   display: grid;
-  margin: var(--space-3) 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  overflow: hidden;
 }
 
-.others li + li {
-  border-top: 1px solid var(--color-border);
-}
-
-.other {
+.tile {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  min-height: 96px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.1);
   color: inherit;
   text-decoration: none;
 }
 
-.other:hover {
-  background: var(--color-surface-2);
+.tile:hover {
+  background: rgb(255 255 255 / 0.16);
 }
 
-.otherRank {
-  font-size: 1.375rem;
+.podium,
+.podium:hover {
+  background: var(--club-sky);
+  color: var(--club-ink);
+}
+
+.tileRank {
+  font-size: 2.75rem;
   font-weight: 800;
+  line-height: 0.9;
 }
 
-.otherMain {
-  display: grid;
-  min-width: 0;
+.tileRank sup {
+  font-size: 0.45em;
+  vertical-align: top;
 }
 
-.otherTeam {
-  font-weight: var(--weight-bold);
-}
-
-.otherComp {
+.tileTeam {
   overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.otherPts {
-  font-size: 1.25rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.otherPts small {
-  font-family: var(--font-sans);
+.tilePts {
   font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  opacity: 0.85;
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { uiStyles } from '../../components/ui/styles'
 import { useNow } from '../../lib/useNow'
 import { useClubIdentity } from '../club/api'
@@ -6,8 +7,8 @@ import { matchdayHeadline } from './headline'
 import { UpcomingMatches } from './UpcomingMatches'
 import styles from './HomeHero.module.css'
 
-/** Haut de l'accueil, façon soir de match : accroche du jour et affiche des prochains matchs. */
-export function HomeHero() {
+/** Haut de l'accueil, façon soir de match : accroche du jour, actus, puis affiche des prochains matchs. */
+export function HomeHero({ news }: { news?: ReactNode }) {
   const club = useClubIdentity()
   const now = useNow(60_000)
   const { data } = useUpcomingMatches()
@@ -23,6 +24,7 @@ export function HomeHero() {
           {matchdayHeadline(next, now, club.shortName)}
         </h1>
       </div>
+      {news}
       <UpcomingMatches />
     </section>
   )

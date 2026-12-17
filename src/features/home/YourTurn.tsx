@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { Camera, ChevronRight, CircleCheck, ClipboardList, Coffee, Gift, IdCard, ImageOff, Newspaper, Trophy, UserRoundPlus, type LucideIcon } from 'lucide-react'
-import { uiStyles } from '../../components/ui/styles'
 import { useNow } from '../../lib/useNow'
 import { useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/authContext'
@@ -13,6 +12,7 @@ import { useMembers } from '../members/api'
 import { useAllNews } from '../news/api'
 import { useClubLineups, useManagedTeams } from '../tactics/clubApi'
 import styles from './HomeRows.module.css'
+import { PileCard } from './Pile'
 import { buildTasks, type TaskIcon } from './tasks'
 
 const ICONS: Record<TaskIcon, LucideIcon> = { carte: IdCard, photo: ImageOff, score: Trophy, parent: UserRoundPlus, compo: ClipboardList, buvette: Coffee, actu: Newspaper, profil: Camera, fiche: IdCard, cadeau: Gift }
@@ -61,12 +61,7 @@ function Tasks({ userId }: { userId: string }) {
   })
 
   return (
-    <section aria-labelledby="your-turn-title">
-      <div className={uiStyles.sectionHeader}>
-        <h2 id="your-turn-title" className={uiStyles.sectionTitle}>
-          À toi de jouer
-        </h2>
-      </div>
+    <PileCard id="your-turn-title" tone="clair" title="À toi de jouer">
       {tasks.length === 0 ? (
         <p className={styles.allGood}>
           <CircleCheck size={24} aria-hidden="true" /> Tout est en ordre. Bon match !
@@ -90,6 +85,6 @@ function Tasks({ userId }: { userId: string }) {
           })}
         </ul>
       )}
-    </section>
+    </PileCard>
   )
 }

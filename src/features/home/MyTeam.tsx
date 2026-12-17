@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarDays, ChevronRight, Trophy } from 'lucide-react'
 import { Select } from '../../components/ui'
-import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay, formatTime } from '../../lib/dates'
 import { useTeams } from '../admin/api'
 import { ordinal } from '../fff/fff'
@@ -10,6 +8,7 @@ import { matchOutcome, useAllUpcomingMatches, usePastMatches } from '../matches/
 import { clubRow, useStandings } from '../standings/api'
 import { useManagedTeams } from '../tactics/clubApi'
 import styles from './HomeRows.module.css'
+import { PileCard } from './Pile'
 
 const KEY = 'fcb:mon-equipe'
 
@@ -52,12 +51,7 @@ export function MyTeam() {
 
   if (!team || choosing) {
     return (
-      <section aria-labelledby="my-team-title">
-        <div className={uiStyles.sectionHeader}>
-          <h2 id="my-team-title" className={uiStyles.sectionTitle}>
-            Mon équipe
-          </h2>
-        </div>
+      <PileCard id="my-team-title" tone="ciel" title="Mon équipe">
         <div className={styles.choose}>
           <p>Choisis l’équipe à suivre : ses matchs et ses résultats t’attendront ici.</p>
           <Select aria-label="Équipe à suivre" value={team ? String(team.id) : ''} onChange={(e) => choose(e.target.value)}>
@@ -69,7 +63,7 @@ export function MyTeam() {
             ))}
           </Select>
         </div>
-      </section>
+      </PileCard>
     )
   }
 
@@ -79,61 +73,52 @@ export function MyTeam() {
   const row = table && clubRow(table)
 
   return (
-    <section aria-labelledby="my-team-title">
-      <div className={uiStyles.sectionHeader}>
-        <h2 id="my-team-title" className={uiStyles.sectionTitle}>
-          Mon équipe · {team.name}
-        </h2>
-        <button type="button" className={`${uiStyles.sectionLink} ${styles.change}`} onClick={() => setChoosing(true)}>
+    <PileCard
+      id="my-team-title"
+      tone="ciel"
+      title={`Mon équipe · ${team.name}`}
+      action={
+        <button type="button" onClick={() => setChoosing(true)}>
           Changer
         </button>
-      </div>
-      <ul className={styles.rows}>
-        <li>
-          <Link to={`/matchs?equipe=${team.id}`} className={styles.row}>
-            <span className={`${styles.mark} ${styles.rouge}`}>
-              <CalendarDays size={22} aria-hidden="true" />
+      }
+    >
+      <Link to={`/matchs?equipe=${team.id}`} className={styles.next}>
+        {next ? (
+          <>
+            <span>
+              {next.is_home ? 'Reçoit' : 'Va à'} {next.opponent}
             </span>
-            <span className={styles.text}>
-              <strong>{next ? `${next.is_home ? 'Reçoit' : 'Va à'} ${next.opponent}` : 'Pas de match programmé'}</strong>
-              <span>{next ? `${formatShortDay(new Date(next.kickoff_at))} à ${formatTime(new Date(next.kickoff_at))}` : 'Le calendrier arrivera de la FFF'}</span>
-            </span>
-            <ChevronRight size={20} aria-hidden="true" />
-          </Link>
-        </li>
-        {last && (
-          <li>
-            <Link to={`/matchs?vue=resultats&equipe=${team.id}`} className={styles.row}>
-              <span className={`${styles.mark} ${styles.noir} ${styles.score} num`}>
+            <strong>{formatShortDay(new Date(next.kickoff_at))}</strong>
+            <strong className="num">{formatTime(new Date(next.kickoff_at))}</strong>
+          </>
+        ) : (
+          <>
+            <span>Prochain match</span>
+            <strong>Pas encore programmé</strong>
+          </>
+        )}
+      </Link>
+      {(last || row) && (
+        <div className={styles.duo}>
+          {last && (
+            <Link to={`/matchs?vue=resultats&equipe=${team.id}`}>
+              <strong className="num">
                 {last.score_for}–{last.score_against}
+              </strong>
+              <span>
+                {RESULT[matchOutcome(last)!]} contre {last.opponent}
               </span>
-              <span className={styles.text}>
-                <strong>
-                  {RESULT[matchOutcome(last)!]} contre {last.opponent}
-                </strong>
-                <span>{formatShortDay(new Date(last.kickoff_at))}</span>
-              </span>
-              <ChevronRight size={20} aria-hidden="true" />
             </Link>
-          </li>
-        )}
-        {row && (
-          <li>
-            <Link to={`/classements?equipe=${team.id}`} className={styles.row}>
-              <span className={`${styles.mark} ${styles.ciel}`}>
-                <Trophy size={22} aria-hidden="true" />
-              </span>
-              <span className={styles.text}>
-                <strong>
-                  {ordinal(row.rank)} avec {row.points} points
-                </strong>
-                <span>{table.competition}</span>
-              </span>
-              <ChevronRight size={20} aria-hidden="true" />
+          )}
+          {row && (
+            <Link to={`/classements?equipe=${team.id}`}>
+              <strong className="num">{ordinal(row.rank)}</strong>
+              <span>{row.points} points</span>
             </Link>
-          </li>
-        )}
-      </ul>
-    </section>
+          )}
+        </div>
+      )}
+    </PileCard>
   )
 }

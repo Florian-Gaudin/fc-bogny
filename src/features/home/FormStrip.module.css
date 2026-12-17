@@ -1,13 +1,6 @@
-.card {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.form {
+.chart {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -16,21 +9,41 @@
 
 .item {
   display: grid;
-  justify-items: center;
-  gap: 6px;
+  grid-template-rows: 88px 88px auto;
+  text-align: center;
 }
 
-/* Couleur + lettre : jamais la couleur seule */
-.pill {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: #ffffff;
+.up,
+.down {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ligne du zéro */
+.up {
+  justify-content: flex-end;
+  border-bottom: 2px solid currentColor;
+}
+
+.score {
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 800;
+  line-height: 1.15;
+}
+
+.bar {
+  text-decoration: none;
+}
+
+.up .bar {
+  border-radius: 8px 8px 0 0;
+  transform-origin: bottom;
+}
+
+.down .bar {
+  border-radius: 0 0 8px 8px;
+  transform-origin: top;
 }
 
 .V {
@@ -45,14 +58,30 @@
   background: var(--color-loss);
 }
 
-.latest {
-  outline: 3px solid var(--color-text);
-  outline-offset: 2px;
+.opponent {
+  margin-top: var(--space-1);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.score {
-  font-size: 1rem;
-  font-weight: 700;
+/* Les barres poussent quand elles arrivent à l'écran */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bar {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 .last {
@@ -63,7 +92,7 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .last strong {

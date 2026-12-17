@@ -1,0 +1,152 @@
+/* Pile de cartes : bords obliques comme la bande de l'écusson */
+.pile {
+  display: grid;
+  gap: var(--space-4);
+  /* Pleine largeur sur téléphone */
+  margin-inline: calc(-1 * var(--space-4));
+}
+
+.card {
+  --slant: 28px;
+  position: sticky;
+  top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
+  filter: drop-shadow(0 -8px 12px rgb(0 0 0 / 0.26));
+}
+
+.inner {
+  position: relative;
+  padding: calc(var(--slant) + 10px) var(--space-4) var(--space-5);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+/* Filet le long de la coupe */
+.inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--slant) + 4px);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 3px),
+    var(--tone-line) 50%,
+    transparent calc(50% + 3px)
+  );
+  pointer-events: none;
+}
+
+.clair {
+  --tone-bg: var(--color-surface);
+  --tone-ink: var(--color-text);
+  --tone-line: var(--club-red);
+  --tone-muted: var(--color-text-muted);
+}
+
+.rouge {
+  --tone-bg: var(--club-red-strong);
+  --tone-ink: #ffffff;
+  --tone-line: rgb(255 255 255 / 0.85);
+  --tone-muted: rgb(255 255 255 / 0.86);
+}
+
+.noir {
+  --tone-bg: var(--night);
+  --tone-ink: var(--on-night);
+  --tone-line: rgb(255 255 255 / 0.85);
+  --tone-muted: var(--on-night-muted);
+}
+
+.ciel {
+  --tone-bg: var(--club-sky);
+  --tone-ink: var(--club-ink);
+  --tone-line: rgb(255 255 255 / 0.9);
+  --tone-muted: #10303c;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  margin-bottom: var(--space-3);
+}
+
+.head > :is(a, button) {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tone-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.title {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.title button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+/* Barre oblique de l'écusson, rouge ou couleur du texte sur fond coloré */
+.title button::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 0.95em;
+  background: var(--club-red);
+  transform: skewX(-20deg);
+}
+
+.rouge .title button::before,
+.ciel .title button::before {
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    transition:
+      opacity 300ms ease,
+      transform 300ms ease;
+  }
+}
+
+.card[data-under] .body {
+  opacity: 0.3;
+  transform: scale(0.98);
+}
+
+@media (min-width: 40rem) {
+  .pile {
+    margin-inline: 0;
+  }
+
+  .inner {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+}

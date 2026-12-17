@@ -7,7 +7,7 @@ import { NewsCarousel } from './NewsCarousel'
 
 const MAX = 5
 
-/** Accueil, sous les prochains matchs : les dernières actus en carrousel. */
+/** Accueil, au-dessus des prochains matchs : les dernières actus en carrousel. */
 export function ClubLife() {
   const { isStaff } = useAuth()
   const { data } = useNews()
