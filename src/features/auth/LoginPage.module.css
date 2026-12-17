@@ -17,6 +17,12 @@
   text-align: center;
 }
 
+.switch {
+  justify-self: center;
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
 .secondary {
   display: flex;
   flex-wrap: wrap;

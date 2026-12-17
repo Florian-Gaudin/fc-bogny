@@ -47,6 +47,15 @@ export function friendlyError(error: unknown): string {
   if (/token has expired|invalid.*(otp|token)|otp_expired/i.test(message) || code === 'otp_expired') {
     return 'Code incorrect ou expiré. Vérifie les 6 chiffres ou demande un nouveau code.'
   }
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
+    return 'Adresse ou mot de passe incorrect. Tu peux aussi recevoir un code par e-mail.'
+  }
+  if (code === 'weak_password') return 'Ce mot de passe est trop simple : choisis-en un plus long.'
+  if (code === 'same_password') return 'C’est déjà ton mot de passe actuel.'
+  if (code === 'email_exists' || code === 'user_already_exists') return 'Cette adresse est déjà utilisée par un autre compte.'
+  if (code === 'reauthentication_needed' || code === 'reauthentication_not_valid') {
+    return 'Par sécurité, déconnecte-toi puis reconnecte-toi avec un code avant de faire ce changement.'
+  }
   if (/invalid.*email|validate email/i.test(message) || code === 'email_address_invalid') {
     return 'Cette adresse e-mail ne semble pas valide.'
   }

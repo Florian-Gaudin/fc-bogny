@@ -38,12 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Lien reçu par e-mail : fonctionne même s'il s'ouvre dans un autre navigateur
         const { error } = await c.auth.verifyOtp({ token_hash: tokenHash, type })
         cleanAuthParams()
-        if (error) {
+        if (type === 'email_change') {
+          window.location.hash = `#/compte?email=${error ? 'expire' : 'confirme'}`
+        } else if (error) {
           setLinkError('Ce lien de connexion a expiré ou a déjà servi. Demande un nouveau code.')
           window.location.hash = '#/connexion'
         } else {
           window.location.hash = `#${safeRedirect(consumeRedirect(), '/')}`
         }
+      } else if (/^#(message|error)=/.test(window.location.hash)) {
+        // Retour d'un lien du modèle d'e-mail d'origine de Supabase
+        window.location.hash = window.location.hash.startsWith('#error') ? '#/compte?email=expire' : '#/compte?email=confirme'
       } else if (params.has('code')) {
         // Flux PKCE : la session est déjà échangée par supabase-js
         cleanAuthParams()

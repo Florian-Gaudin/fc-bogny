@@ -209,6 +209,21 @@ a.item:hover {
 }
 
 /* Équipes confiées à un coach */
+/* Photo et nom sur la première ligne, rôle et inscription dessous : le nom reste entier sur téléphone */
+.member {
+  flex-wrap: wrap;
+}
+
+.member .itemMain {
+  flex-basis: calc(100% - 44px - var(--space-3));
+}
+
+.memberRole {
+  flex: 1 1 8.5rem;
+  width: auto;
+  min-width: 8.5rem;
+}
+
 .coachTeams {
   flex-basis: 100%;
   display: flex;

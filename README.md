@@ -69,7 +69,7 @@ La connexion se fait par un code à 6 chiffres envoyé par e-mail. Le serveur d'
    | Username | l'identifiant SMTP affiché par Brevo |
    | Password | la clé SMTP |
 
-4. **Supabase › Authentication › Emails › Templates** : coller [`supabase/templates/code-connexion.html`](supabase/templates/code-connexion.html) dans **Magic link** et **Confirm sign up**, avec l'objet « Ton code de connexion – FC Bogny ».
+4. **Supabase › Authentication › Emails › Templates** : coller [`supabase/templates/code-connexion.html`](supabase/templates/code-connexion.html) dans **Magic link** et **Confirm sign up**, avec l'objet « Ton code de connexion – FC Bogny », puis [`supabase/templates/changement-adresse.html`](supabase/templates/changement-adresse.html) dans **Change email address**, avec l'objet « Confirme ta nouvelle adresse – FC Bogny ».
 5. **Supabase › Authentication › URL Configuration** : Site URL = `https://florian-gaudin.github.io/fc-bogny/`, barre finale comprise.
 6. **Supabase › Authentication › Rate Limits** : 30 e-mails par heure au départ. À augmenter le jour où tout le club s'inscrit, dans la limite de l'offre Brevo.
 

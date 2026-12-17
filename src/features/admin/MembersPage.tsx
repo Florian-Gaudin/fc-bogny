@@ -9,7 +9,9 @@ import { seasonFor } from '../../lib/season'
 import { appLink, copyText, shareOrCopy } from '../../lib/share'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../auth/authContext'
+import { PersonAvatar } from '../auth/Avatar'
 import { RequireStaff } from '../auth/guards'
+import { useMemberPhotos } from '../auth/photo'
 import { ROLE_LABELS, assignableRoles, displayName, invitableRoles, type AppRole } from '../auth/roles'
 import { setCardValid, useMemberCards } from '../card/api'
 import { formatMemberNumber } from '../card/logic'
@@ -223,6 +225,7 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
   const teams = useTeams()
   const coaches = useTeamCoaches()
   const cards = useMemberCards()
+  const photos = useMemberPhotos()
   const season = seasonFor(useNow(60_000))
 
   async function toggleCard(profileId: string, name: string, valid: boolean) {
@@ -275,7 +278,8 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
             const card = cards.data?.get(m.id)
             const myTeams = new Set((coaches.data ?? []).filter((c) => c.profile_id === m.id).map((c) => c.team_id))
             return (
-              <li key={m.id} className={styles.item} style={{ flexWrap: 'wrap' }}>
+              <li key={m.id} className={`${styles.item} ${styles.member}`}>
+                <PersonAvatar photo={photos.data?.get(m.id)} person={m} size={44} />
                 <span className={styles.itemMain}>
                   <span className={styles.itemTitle}>
                     {name}
@@ -288,8 +292,7 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
                 </span>
                 {options.length > 0 ? (
                   <select
-                    className={uiStyles.input}
-                    style={{ width: 'auto', minWidth: '8.5rem' }}
+                    className={`${uiStyles.input} ${styles.memberRole}`}
                     aria-label={`Rôle de ${name}`}
                     value={m.role}
                     onChange={(e) => void changeRole(m.id, name, e.target.value as AppRole)}

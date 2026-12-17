@@ -36,6 +36,12 @@ describe('friendlyError', () => {
     expect(friendlyError({ message: 'Unable to validate email address: invalid format' })).toMatch(/adresse e-mail/)
   })
 
+  it('explique les erreurs de mot de passe et de changement d’adresse', () => {
+    expect(friendlyError({ code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' })).toMatch(/mot de passe incorrect/)
+    expect(friendlyError({ code: 'same_password', status: 422, message: 'New password should be different' })).toMatch(/déjà ton mot de passe/)
+    expect(friendlyError({ code: 'email_exists', status: 422, message: 'A user with this email address has already been registered' })).toMatch(/déjà utilisée/)
+  })
+
   it('signale une panne d’envoi d’e-mail sans parler de droits', () => {
     expect(friendlyError({ status: 500, message: 'Error sending magic link email' })).toMatch(/n’a pas pu être envoyé/)
     expect(friendlyError({ status: 500, message: 'Error sending confirmation email' })).toMatch(/n’a pas pu être envoyé/)

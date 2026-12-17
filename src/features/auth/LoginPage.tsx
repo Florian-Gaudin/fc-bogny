@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { Mail } from 'lucide-react'
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Spinner } from '../../components/ui'
+import { uiStyles } from '../../components/ui/styles'
 import { friendlyError, retryAfterSeconds } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { rememberRedirect, safeRedirect, useAuth } from './authContext'
 import styles from './LoginPage.module.css'
+import { PasswordInput } from './PasswordInput'
 import { clearPendingCode, readPendingCode, secondsLeft, writePendingCode } from './pendingCode'
 
 const RESEND_DELAY_S = 60
@@ -27,10 +29,11 @@ export function LoginPage() {
 
   // Un code vient d'être demandé : on revient directement à sa saisie, même après un rechargement
   const [pending, setPending] = useState(() => readPendingCode(params.get('email')))
-  const [step, setStep] = useState<'email' | 'code'>(pending ? 'code' : 'email')
+  const [step, setStep] = useState<'email' | 'code' | 'password'>(pending ? 'code' : 'email')
   // « ?email=… » : adresse préremplie par un QR code personnel
   const [email, setEmail] = useState(() => pending?.email ?? (params.get('email')?.trim() || readLastEmail()))
   const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [alreadySent, setAlreadySent] = useState(false)
@@ -89,6 +92,31 @@ export function LoginPage() {
     setPending(writePendingCode(address, wait ?? RESEND_DELAY_S))
   }
 
+  async function signIn(e: FormEvent) {
+    e.preventDefault()
+    if (!supabase || busy) return
+    const address = email.trim().toLowerCase()
+    setBusy(true)
+    setError(null)
+    const { error: err } = await supabase.auth.signInWithPassword({ email: address, password })
+    setBusy(false)
+    if (err) {
+      setError(friendlyError(err))
+      return
+    }
+    try {
+      localStorage.setItem(LAST_EMAIL_KEY, address)
+    } catch {
+      // sans importance
+    }
+  }
+
+  function goTo(next: 'email' | 'password') {
+    setStep(next)
+    setError(null)
+    setPassword('')
+  }
+
   async function verify(token: string) {
     if (!supabase || busy || justVerified.current) return
     setBusy(true)
@@ -116,7 +144,7 @@ export function LoginPage() {
     <Page>
       <PageHeader
         title="Connexion"
-        subtitle="Pas de mot de passe : on t’envoie un code par e-mail."
+        subtitle={step === 'password' ? 'Avec ton adresse et ton mot de passe.' : 'Pas besoin de mot de passe : on t’envoie un code.'}
         back={{ to: '/', label: 'Accueil' }}
       />
 
@@ -146,6 +174,39 @@ export function LoginPage() {
               <Mail size={20} aria-hidden="true" />
               Recevoir mon code
             </Button>
+            <button type="button" className={`${uiStyles.linkButton} ${styles.switch}`} onClick={() => goTo('password')}>
+              Se connecter avec un mot de passe
+            </button>
+          </form>
+        </Card>
+      ) : step === 'password' ? (
+        <Card>
+          <form className={styles.form} onSubmit={(e) => void signIn(e)}>
+            <Field label="Ton adresse e-mail">
+              {(a) => (
+                <Input
+                  {...a}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="Mot de passe" hint="Oublié ? Connecte-toi avec un code, puis change-le dans « Mon compte ».">
+              {(a) => <PasswordInput {...a} autoComplete="current-password" value={password} onChange={setPassword} />}
+            </Field>
+            {error && <Notice tone="error">{error}</Notice>}
+            <Button type="submit" block loading={busy}>
+              Me connecter
+            </Button>
+            <button type="button" className={`${uiStyles.linkButton} ${styles.switch}`} onClick={() => goTo('email')}>
+              Recevoir un code par e-mail
+            </button>
           </form>
         </Card>
       ) : (

@@ -20,6 +20,19 @@ export function useProfilePhoto(userId: string | null | undefined) {
   })
 }
 
+/** Photos des membres, pour les dirigeants (mêmes droits que la liste des comptes). */
+export function useMemberPhotos() {
+  return useQuery({
+    queryKey: ['admin', 'member-photos'],
+    staleTime: 1000 * 60 * 10,
+    queryFn: async (): Promise<Map<string, string>> => {
+      const { data, error } = await supabase!.from('profile_photos').select('profile_id, image')
+      if (error) throw error
+      return new Map(data.map((p) => [p.profile_id, p.image]))
+    },
+  })
+}
+
 /** Recadre au centre et réduit : la photo d'origine (et sa position GPS) ne quitte pas le téléphone. */
 export async function preparePhoto(file: File): Promise<string> {
   const img = await loadImage(file)
