@@ -3,6 +3,7 @@ import type { EmailOtpType, Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { AuthContext, consumeRedirect, safeRedirect, type AuthValue, type Profile } from './authContext'
+import { clearCachedCard } from '../card/cache'
 import { isStaffRole } from './roles'
 
 async function fetchProfile(userId: string): Promise<Profile | null> {
@@ -41,12 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setLinkError('Ce lien de connexion a expiré ou a déjà servi. Demande un nouveau code.')
           window.location.hash = '#/connexion'
         } else {
-          window.location.hash = `#${safeRedirect(consumeRedirect(), '/compte')}`
+          window.location.hash = `#${safeRedirect(consumeRedirect(), '/')}`
         }
       } else if (params.has('code')) {
         // Flux PKCE : la session est déjà échangée par supabase-js
         cleanAuthParams()
-        window.location.hash = `#${safeRedirect(consumeRedirect(), '/compte')}`
+        window.location.hash = `#${safeRedirect(consumeRedirect(), '/')}`
       }
       const { data } = await c.auth.getSession()
       if (active) {
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
 
   const signOut = useCallback(async () => {
+    clearCachedCard()
     // « local » : par défaut, Supabase déconnecterait aussi les autres appareils du compte
     await supabase?.auth.signOut({ scope: 'local' })
     queryClient.removeQueries({ queryKey: ['profile'] })

@@ -5,10 +5,14 @@ import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader, Segmented,
 import { uiStyles } from '../../components/ui/styles'
 import { formatShortDay } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
+import { seasonFor } from '../../lib/season'
 import { appLink, copyText, shareOrCopy } from '../../lib/share'
+import { useNow } from '../../lib/useNow'
 import { useAuth } from '../auth/authContext'
 import { RequireStaff } from '../auth/guards'
 import { ROLE_LABELS, assignableRoles, displayName, invitableRoles, type AppRole } from '../auth/roles'
+import { setCardValid, useMemberCards } from '../card/api'
+import { formatMemberNumber } from '../card/logic'
 import { useClubIdentity } from '../club/api'
 import {
   createInvitation,
@@ -218,6 +222,17 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
   const { data, isPending, isError, error } = useMembers()
   const teams = useTeams()
   const coaches = useTeamCoaches()
+  const cards = useMemberCards()
+  const season = seasonFor(useNow(60_000))
+
+  async function toggleCard(profileId: string, name: string, valid: boolean) {
+    try {
+      await setCardValid({ profileId }, valid)
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'member-cards'] })
+    } catch (err) {
+      onMessage({ tone: 'error', text: `${name} : ${friendlyError(err)}` })
+    }
+  }
 
   async function toggleTeam(teamId: number, profileId: string, name: string, assigned: boolean) {
     try {
@@ -245,8 +260,8 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
     <Card title={`Comptes (${data?.length ?? 0})`}>
       <p className={uiStyles.hint}>
         {isPresident
-          ? 'Un coach gère les compos des équipes que tu lui confies (cases sous son nom).'
-          : 'Tu peux nommer supporters, joueurs et coachs, et confier des équipes aux coachs. Les rôles de dirigeant et de président relèvent du président.'}
+          ? 'Coche « Inscrit » pour valider la carte de membre de la saison. Un coach gère les compos des équipes que tu lui confies.'
+          : 'Coche « Inscrit » pour valider la carte de membre de la saison. Tu peux nommer supporters, joueurs et coachs, et confier des équipes aux coachs. Les rôles de dirigeant et de président relèvent du président.'}
       </p>
       {isPending ? (
         <Spinner />
@@ -257,6 +272,7 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
           {(data ?? []).map((m) => {
             const name = displayName(m)
             const options = m.id === user?.id && !isPresident ? [] : assignableRoles(myRole, m.role)
+            const card = cards.data?.get(m.id)
             const myTeams = new Set((coaches.data ?? []).filter((c) => c.profile_id === m.id).map((c) => c.team_id))
             return (
               <li key={m.id} className={styles.item} style={{ flexWrap: 'wrap' }}>
@@ -286,6 +302,16 @@ function MembersSection({ onMessage }: { onMessage: OnMessage }) {
                   </select>
                 ) : (
                   <Badge tone="sky">{ROLE_LABELS[m.role]}</Badge>
+                )}
+                {card && (
+                  <label className={styles.teamChip}>
+                    <input
+                      type="checkbox"
+                      checked={card.valid_season === season}
+                      onChange={(e) => void toggleCard(m.id, name, e.target.checked)}
+                    />
+                    Inscrit {season} · n° {formatMemberNumber(card.member_number)}
+                  </label>
                 )}
                 {m.role === 'coach' && (
                   <fieldset className={styles.coachTeams}>

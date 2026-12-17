@@ -352,6 +352,39 @@ export type Database = {
           },
         ]
       }
+      member_cards: {
+        Row: {
+          created_at: string
+          member_number: number
+          profile_id: string
+          token: string
+          valid_season: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          member_number?: number
+          profile_id: string
+          token?: string
+          valid_season?: string | null
+        }
+        Update: {
+          created_at?: string
+          member_number?: number
+          profile_id?: string
+          token?: string
+          valid_season?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_cards_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_photos: {
         Row: {
           image: string
@@ -549,6 +582,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      verify_member_card: {
+        Args: { p_token: string }
+        Returns: {
+          first_name: string | null
+          is_valid: boolean
+          last_name: string | null
+          member_number: number
+          photo: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          valid_season: string | null
+        }[]
+      }
       set_member_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]

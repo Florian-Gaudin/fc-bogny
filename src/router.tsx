@@ -4,6 +4,7 @@ import { AccountPage } from './features/auth/AccountPage'
 import { RequireAuth } from './features/auth/guards'
 import { InvitationPage } from './features/auth/InvitationPage'
 import { LoginPage } from './features/auth/LoginPage'
+import { CardPage } from './features/card/CardPage'
 import { HomePage } from './features/home/HomePage'
 import { CashierPage } from './features/buvette/CashierPage'
 import { ProductsPage } from './features/buvette/ProductsPage'
@@ -14,7 +15,6 @@ import { LineupsPage } from './features/tactics/LineupsPage'
 import { ClubSquadPage, SquadPage } from './features/tactics/SquadPage'
 import { CalendarSubscribePage } from './features/matches/CalendarSubscribePage'
 import { MatchesPage } from './features/matches/MatchesPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
@@ -67,8 +67,10 @@ export const router = createHashRouter([
       { path: 'admin/equipes', lazy: () => import('./features/admin/TeamsPage') },
       { path: 'admin/membres', lazy: () => import('./features/admin/MembersPage') },
 
-      // Modules à venir
-      { path: 'carte/*', element: <ComingSoonPage /> },
+      // Carte de membre : affichée aussi sans réseau ; vérification réservée aux dirigeants
+      { path: 'carte', element: <CardPage /> },
+      { path: 'verifier/:token', lazy: () => import('./features/card/VerifyPage') },
+
       { path: 'reglages', lazy: () => import('./features/club/SettingsPage') },
       { path: '*', element: <NotFoundPage /> },
     ],

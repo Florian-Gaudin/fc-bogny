@@ -1,0 +1,232 @@
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 23rem);
+  margin-inline: auto;
+  border-radius: var(--radius-xl);
+  background: var(--night);
+  color: var(--on-night);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+}
+
+/* Bande diagonale de l'écusson, sur toute la hauteur */
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: -10%;
+  transform: skewX(-24deg);
+}
+
+.card::before {
+  right: -14%;
+  width: 46%;
+  background: linear-gradient(180deg, var(--club-red), color-mix(in srgb, var(--club-red) 55%, var(--night)));
+}
+
+.card::after {
+  right: 35%;
+  width: 5%;
+  background: rgb(255 255 255 / 0.9);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.logo {
+  flex: none;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45));
+}
+
+.club {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--night);
+}
+
+.clubName {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.kind {
+  color: var(--on-night-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.person {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  text-align: center;
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: var(--club-sky);
+  color: var(--club-ink);
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+}
+
+.photo:has(img) {
+  background: #ffffff;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--night);
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.lastName {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.role {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--club-sky);
+  color: var(--club-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-inline: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--club-ink);
+}
+
+/* Au-dessus du reflet, pour rester scannable */
+.qrButton {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 124px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.facts dt {
+  color: #545a63;
+  font-size: var(--text-xs);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  font-weight: var(--weight-bold);
+}
+
+.ok {
+  background: #1d7a3a;
+  color: #ffffff;
+}
+
+.pending {
+  background: #ffd75e;
+  color: #3a2c00;
+}
+
+/* Reflet de carte plastique : passe tout seul, et suit le doigt ou la souris */
+.shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255 / 0.3) 48%,
+    rgb(0 183 240 / 0.22) 51%,
+    rgb(255 255 255 / 0.12) 55%,
+    transparent 62%
+  );
+  background-repeat: no-repeat;
+  background-position: var(--shine, 100%) 0;
+  background-size: 300% 100%;
+  animation: shine 6s ease-in-out infinite;
+}
+
+.card:hover .shine {
+  animation: none;
+}
+
+@keyframes shine {
+  0%,
+  45% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    animation: none;
+  }
+}
