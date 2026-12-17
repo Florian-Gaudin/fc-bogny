@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarCheck, ClipboardList, Coffee, IdCard, Palette, Smartphone, Trophy } from 'lucide-react'
+import { BookOpen, CalendarCheck, ClipboardList, Coffee, IdCard, Palette, Smartphone, Trophy } from 'lucide-react'
 
 export interface AppModule {
   path: string
@@ -21,4 +21,5 @@ export const MODULES: AppModule[] = [
   { path: '/carte', label: 'Ma carte', description: 'Carte de membre', icon: IdCard, ready: true },
   { path: '/installer', label: 'Installer l’app', description: 'Sur ton téléphone', icon: Smartphone, ready: true },
   { path: '/reglages', label: 'Réglages', description: 'Logo et couleurs', icon: Palette, ready: true, staffOnly: true },
+  { path: '/guide', label: 'Guide', description: 'Le mode d’emploi', icon: BookOpen, ready: true, staffOnly: true },
 ]

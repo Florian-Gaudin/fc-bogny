@@ -1,0 +1,122 @@
+.steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.steps li {
+  counter-increment: etape;
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding-left: 48px;
+}
+
+.steps li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.go:hover {
+  text-decoration: underline;
+}
+
+.topics {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.topic + .topic {
+  border-top: 1px solid var(--color-border);
+}
+
+.topic summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--weight-bold);
+  list-style: none;
+  cursor: pointer;
+}
+
+.topic summary::-webkit-details-marker {
+  display: none;
+}
+
+.topic summary svg {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: transform 160ms ease;
+}
+
+.topic[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.answer {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.answer .go {
+  min-height: 40px;
+}
+
+.roles {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.roles dt {
+  font-weight: var(--weight-bold);
+}
+
+.roles dd {
+  margin: 0;
+}
+
+.tips {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic summary svg {
+    transition: none;
+  }
+}
