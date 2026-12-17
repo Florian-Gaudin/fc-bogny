@@ -2,57 +2,11 @@
  * Mini-démos du vestiaire des idées : de faux écrans animés, avec des données inventées.
  * `step` avance tout seul ; à la fin, la scène reste affichée puis recommence.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { Bell, CalendarDays, Camera, Car, Check, CircleAlert, Goal, Heart, MapPin, Megaphone, Minus, Phone, Plus, Shirt, Snowflake, Trophy, X } from 'lucide-react'
+import { Bar, Dot, Head, Pill, Row } from './demoParts'
+import { cx, useSteps } from './demoSteps'
 import s from './demos.module.css'
-
-function useSteps(last: number, ms: number): number {
-  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    if (still) return
-    // Dernière image tenue plus longtemps, pour avoir le temps de lire
-    const id = window.setTimeout(() => setStep((v) => (v >= last ? 0 : v + 1)), step >= last ? 3200 : ms)
-    return () => window.clearTimeout(id)
-  }, [step, last, ms, still])
-  return still ? last : step
-}
-
-const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
-
-function Row({ lead, title, sub, end, show = true }: { lead?: ReactNode; title: string; sub?: string; end?: ReactNode; show?: boolean }) {
-  return (
-    <li className={cx(s.row, !show && s.hidden)}>
-      {lead}
-      <span className={s.rowText}>
-        <strong>{title}</strong>
-        {sub && <small>{sub}</small>}
-      </span>
-      {end}
-    </li>
-  )
-}
-
-const Dot = ({ children, tone = 'noir' }: { children: ReactNode; tone?: 'noir' | 'rouge' | 'ciel' | 'gris' }) => <span className={cx(s.dot, s[tone])}>{children}</span>
-const Pill = ({ children, tone }: { children: ReactNode; tone: 'ok' | 'non' | 'attente' | 'ciel' }) => <span className={cx(s.pill, s[tone])}>{children}</span>
-
-function Head({ title, sub, big }: { title: string; sub?: string; big?: ReactNode }) {
-  return (
-    <header className={s.head}>
-      <span>
-        <strong>{title}</strong>
-        {sub && <small>{sub}</small>}
-      </span>
-      {big !== undefined && <span className={cx(s.big, 'num')}>{big}</span>}
-    </header>
-  )
-}
-
-const Bar = ({ value, tone = 'rouge' }: { value: number; tone?: 'rouge' | 'ciel' | 'vert' }) => (
-  <span className={s.bar}>
-    <span className={s[`bar_${tone}`]} style={{ width: `${value}%` }} />
-  </span>
-)
 
 /* ---------- Les 24 scènes ---------- */
 

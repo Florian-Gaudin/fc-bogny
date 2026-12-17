@@ -6,13 +6,13 @@ import { ClubLogo } from '../../components/ClubLogo'
 import { Notice, Spinner } from '../../components/ui'
 import { friendlyError } from '../../lib/errors'
 import { shareOrCopy } from '../../lib/share'
-import { keepPunctuation } from '../../lib/text'
 import { useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/authContext'
 import { displayName } from '../auth/roles'
 import { useClubIdentity } from '../club/api'
 import { readDraft, saveWishlist, useWishlists, writeDraft, type Wishlist } from './api'
 import { DEMOS } from './demoMap'
+import { StoryDeck } from './StoryDeck'
 import styles from './GiftPage.module.css'
 import { FIELD, IDEAS, ROLES, ideaById, picksText, swapPicks, type IdeaRole } from './ideas'
 
@@ -219,86 +219,35 @@ interface StoriesProps {
 
 function Stories({ ideas, index, picks, onIndex, onQuit, onEleven, onAnswer }: StoriesProps) {
   const idea = ideas[index]!
-  const Demo = DEMOS[idea.id]!
-  const start = useRef<{ x: number; y: number } | null>(null)
   const kept = picks.includes(idea.id)
-
-  const go = (d: -1 | 1) => {
-    const to = index + d
-    if (to >= ideas.length) onEleven()
-    else if (to >= 0) onIndex(to)
-  }
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') go(1)
-      if (e.key === 'ArrowLeft') go(-1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
+  const items = ideas.map((i) => ({ id: i.id, title: i.title, pitch: i.pitch, tags: i.roles, Demo: DEMOS[i.id]! }))
   return (
-    <section
-      className={styles.stories}
-      aria-label={`Idée ${index + 1} sur ${ideas.length}`}
-      onPointerDown={(e) => {
-        start.current = { x: e.clientX, y: e.clientY }
-      }}
-      onPointerUp={(e) => {
-        const from = start.current
-        start.current = null
-        if (!from) return
-        const dx = e.clientX - from.x
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - from.y) * 1.5) go(dx < 0 ? 1 : -1)
-      }}
-      onPointerCancel={() => {
-        start.current = null
-      }}
-    >
-      <div className={styles.progress} aria-hidden="true">
-        {ideas.map((i, k) => (
-          <i key={i.id} className={k < index ? styles.past : k === index ? styles.now : undefined} />
-        ))}
-      </div>
-      <div className={styles.storyTop}>
-        <button type="button" className={styles.round} aria-label="Quitter" onClick={onQuit}>
-          <X size={22} aria-hidden="true" />
-        </button>
-        <span className="num">
-          {index + 1} / {ideas.length}
-        </span>
+    <StoryDeck
+      items={items}
+      index={index}
+      onIndex={onIndex}
+      onQuit={onQuit}
+      onEnd={onEleven}
+      corner={
         <button type="button" className={styles.soft} onClick={onEleven}>
           Mon onze ({picks.length})
         </button>
-      </div>
-
-      <div key={idea.id} className={styles.story}>
-        <p className={styles.tags}>
-          {idea.roles.map((r) => (
-            <span key={r}>{r}</span>
-          ))}
-        </p>
-        <h2 className={styles.ideaTitle}>{keepPunctuation(idea.title)}</h2>
-        <p className={styles.lead}>{keepPunctuation(idea.pitch)}</p>
-        <div className={styles.demo} aria-hidden="true">
-          <Demo />
-        </div>
-      </div>
-
-      <div className={styles.answers}>
-        <button type="button" className={styles.round} aria-label="Idée précédente" disabled={index === 0} onClick={() => go(-1)}>
-          <ArrowLeft size={22} aria-hidden="true" />
-        </button>
-        <button type="button" className={styles.later} onClick={() => onAnswer(idea.id, false)}>
-          Plus tard
-        </button>
-        <button type="button" className={kept ? `${styles.want} ${styles.kept}` : styles.want} onClick={() => onAnswer(idea.id, true)}>
-          <Heart size={20} aria-hidden="true" fill={kept ? 'currentColor' : 'none'} />
-          {kept ? 'Gardée' : 'Je la veux'}
-        </button>
-      </div>
-    </section>
+      }
+      answers={(go) => (
+        <>
+          <button type="button" className={styles.round} aria-label="Idée précédente" disabled={index === 0} onClick={() => go(-1)}>
+            <ArrowLeft size={22} aria-hidden="true" />
+          </button>
+          <button type="button" className={styles.later} onClick={() => onAnswer(idea.id, false)}>
+            Plus tard
+          </button>
+          <button type="button" className={kept ? `${styles.want} ${styles.kept}` : styles.want} onClick={() => onAnswer(idea.id, true)}>
+            <Heart size={20} aria-hidden="true" fill={kept ? 'currentColor' : 'none'} />
+            {kept ? 'Gardée' : 'Je la veux'}
+          </button>
+        </>
+      )}
+    />
   )
 }
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Camera, ChevronRight, CircleCheck, ClipboardList, Coffee, Gift, IdCard, ImageOff, Newspaper, Trophy, UserRoundPlus, type LucideIcon } from 'lucide-react'
+import { Camera, ChevronRight, PlayCircle, CircleCheck, ClipboardList, Coffee, Gift, IdCard, ImageOff, Newspaper, Trophy, UserRoundPlus, type LucideIcon } from 'lucide-react'
 import { useNow } from '../../lib/useNow'
 import { useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/authContext'
@@ -13,9 +13,10 @@ import { useAllNews } from '../news/api'
 import { useClubLineups, useManagedTeams } from '../tactics/clubApi'
 import styles from './HomeRows.module.css'
 import { PileCard } from './Pile'
+import { tourDone } from '../tour/features'
 import { buildTasks, type Task, type TaskIcon } from './tasks'
 
-const ICONS: Record<TaskIcon, LucideIcon> = { carte: IdCard, photo: ImageOff, score: Trophy, parent: UserRoundPlus, compo: ClipboardList, buvette: Coffee, actu: Newspaper, profil: Camera, fiche: IdCard, cadeau: Gift }
+const ICONS: Record<TaskIcon, LucideIcon> = { carte: IdCard, photo: ImageOff, score: Trophy, parent: UserRoundPlus, compo: ClipboardList, buvette: Coffee, actu: Newspaper, profil: Camera, fiche: IdCard, cadeau: Gift, visite: PlayCircle }
 
 const WEEK = 7 * 86_400_000
 
@@ -24,7 +25,7 @@ export function YourTurn() {
   const { session, available } = useAuth()
   if (session) return <Tasks userId={session.user.id} />
   // Sans compte : une seule chose à faire, composer son onze d'idées
-  return available ? <TaskCard tasks={buildTasks(VISITOR)} /> : null
+  return available ? <TaskCard tasks={buildTasks({ ...VISITOR, tourWaiting: !tourDone() })} /> : null
 }
 
 const VISITOR = { now: new Date(0), isStaff: false, isCoach: false, hasBuvette: false, accounts: [], members: [], past: [], upcoming: [], news: [], lineupTeamIds: [], myTeamIds: [], card: null, ideasWaiting: true }
@@ -60,6 +61,7 @@ function Tasks({ userId }: { userId: string }) {
     news: news.data ?? [],
     lineupTeamIds: (lineups.data ?? []).filter((l) => now.getTime() - l.updatedAt < WEEK).map((l) => Number(l.squadId)),
     myTeamIds: isCoach ? (teams.data ?? []).map((t) => t.id) : [],
+    tourWaiting: !tourDone(),
     ideasWaiting: wishlists.isSuccess && !wishlists.data.some((w) => w.profileId === userId && w.sentAt),
     card: card.data ? { valid: cardStatus(card.data.validSeason, now) === 'valide', hasPhoto: card.data.photo !== null } : null,
   })

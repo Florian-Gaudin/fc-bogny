@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Gift, Smartphone, Trophy } from 'lucide-react'
 import { TeamCrest } from '../../components/TeamCrest'
-import { Button } from '../../components/ui'
 import { buttonClass } from '../../components/ui/styles'
 import { formatClock, formatShortDay } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
@@ -117,9 +116,9 @@ function Content({ firstName, onClose }: { firstName: string; onClose: () => voi
         )}
 
         <div className={styles.actions}>
-          <Button block onClick={onClose}>
+          <Link to="/visite" className={buttonClass('primary', true)} onClick={onClose}>
             Découvrir mon app
-          </Button>
+          </Link>
           <div className={isStandalone() ? undefined : styles.pair}>
             <Link to="/vestiaire" className={buttonClass('secondary', true)} onClick={onClose}>
               <Gift size={20} aria-hidden="true" />

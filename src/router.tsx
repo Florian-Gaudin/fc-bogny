@@ -92,6 +92,7 @@ export const router = createHashRouter([
       { path: 'verifier/:token', lazy: () => import('./features/card/VerifyPage') },
 
       { path: 'vestiaire', lazy: () => import('./features/gift/GiftPage') },
+      { path: 'visite', lazy: () => import('./features/tour/TourPage') },
       { path: 'guide', lazy: () => import('./features/guide/GuidePage') },
       { path: 'reglages', lazy: () => import('./features/club/SettingsPage') },
       { path: '*', element: <NotFoundPage /> },

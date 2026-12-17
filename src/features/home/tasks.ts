@@ -5,7 +5,7 @@ import type { MatchWithTeam } from '../matches/api'
 import { gaps, type Member } from '../members/logic'
 import { newsState, type News } from '../news/logic'
 
-export type TaskIcon = 'carte' | 'photo' | 'score' | 'parent' | 'compo' | 'buvette' | 'actu' | 'profil' | 'fiche' | 'cadeau'
+export type TaskIcon = 'carte' | 'photo' | 'score' | 'parent' | 'compo' | 'buvette' | 'actu' | 'profil' | 'fiche' | 'cadeau' | 'visite'
 
 export interface Task {
   id: string
@@ -33,8 +33,10 @@ export interface TaskInput {
   /** Équipes du coach. */
   myTeamIds: number[]
   card: { valid: boolean; hasPhoto: boolean } | null
-  /** Président qui n'a pas encore envoyé son onze d'idées. */
+  /** Onze d'idées pas encore envoyé. */
   ideasWaiting?: boolean
+  /** Visite de l'app pas encore faite sur cet appareil. */
+  tourWaiting?: boolean
 }
 
 const DAY = 86_400_000
@@ -52,6 +54,7 @@ export function buildTasks(i: TaskInput): Task[] {
   const tasks: Task[] = []
   const at = i.now.getTime()
 
+  if (i.tourWaiting) tasks.push({ id: 'visite', icon: 'visite', title: 'Fais le tour de ton app', detail: 'Ce qu’elle sait déjà faire, en deux minutes', to: '/visite', tone: 'noir' })
   if (i.ideasWaiting) tasks.push({ id: 'idees', icon: 'cadeau', title: 'Compose ton onze d’idées', detail: '24 idées pour la suite de l’app', to: '/vestiaire', tone: 'rouge' })
 
   if (i.isStaff) {

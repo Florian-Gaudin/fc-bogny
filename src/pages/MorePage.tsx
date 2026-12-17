@@ -13,7 +13,7 @@ interface Shortcut {
   icon: LucideIcon
 }
 
-const MINE = ['/carte', '/installer']
+const MINE = ['/carte', '/installer', '/visite']
 const MANAGE = ['/reglages', '/guide']
 
 /** Tout ce que le compte peut ouvrir, en icônes, rangé en trois groupes. */
