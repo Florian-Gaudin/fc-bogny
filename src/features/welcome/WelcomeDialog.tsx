@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { CalendarDays, PartyPopper, Smartphone, Trophy, type LucideIcon } from 'lucide-react'
+import { Smartphone, Trophy } from 'lucide-react'
+import { TeamCrest } from '../../components/TeamCrest'
 import { Button } from '../../components/ui'
 import { buttonClass } from '../../components/ui/styles'
-import { formatMatchDay, formatShortDay, formatTime } from '../../lib/dates'
+import { formatClock, formatShortDay } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { Avatar } from '../auth/Avatar'
@@ -11,8 +12,7 @@ import { useAuth } from '../auth/authContext'
 import { useClubIdentity } from '../club/api'
 import { ordinal } from '../fff/fff'
 import { isStandalone } from '../install/platform'
-import { usePastMatches, useUpcomingMatches } from '../matches/api'
-import { matchSides } from '../matches/format'
+import { usePastMatches, useUpcomingMatches, type MatchWithTeam } from '../matches/api'
 import { useStandings } from '../standings/api'
 import { welcomeNews } from './news'
 import styles from './WelcomeDialog.module.css'
@@ -79,7 +79,7 @@ function Content({ firstName, onClose }: { firstName: string; onClose: () => voi
             <i key={i} />
           ))}
         </span>
-        <Avatar size={112} className={styles.photo} />
+        <Avatar size={96} className={styles.photo} />
         <h2 id="welcome-title" className={styles.title}>
           Bienvenue Président&nbsp;!
         </h2>
@@ -87,59 +87,76 @@ function Content({ firstName, onClose }: { firstName: string; onClose: () => voi
 
       <div className={styles.body}>
         <p className={styles.lead}>
-          {firstName}, voici l’app du {club.name}. Matchs, classements, compos, buvette&nbsp;: tout ton club tient dans ta poche.
+          {firstName}, tout ton club tient dans ta poche.
         </p>
 
         {(news.result || news.next || news.rank) && (
           <ul className={styles.news} aria-label="Les dernières nouvelles du club">
             {news.result && (
-              <Item icon={PartyPopper} label={news.result.isWin ? 'Dernière victoire' : 'Dernier résultat'}>
-                <strong>
-                  {news.result.match.team?.name} {news.result.match.score_for}–{news.result.match.score_against} {news.result.match.opponent}
-                </strong>
-                <span>{formatShortDay(new Date(news.result.match.kickoff_at))}</span>
-              </Item>
+              <Duel
+                label={news.result.isWin ? 'Dernière victoire' : 'Dernier résultat'}
+                match={news.result.match}
+                clubName={club.shortName}
+              />
             )}
+            {news.next && <Duel label="Prochain match" match={news.next} clubName={club.shortName} />}
             {news.rank && (
-              <Item icon={Trophy} label={news.rank.competition}>
-                <strong>
-                  {news.rank.teamName} : {ordinal(news.rank.row.rank)} avec {news.rank.row.points} points
-                </strong>
-              </Item>
-            )}
-            {news.next && (
-              <Item icon={CalendarDays} label={`Prochain match${news.next.team ? ` · ${news.next.team.name}` : ''}`}>
-                <strong>{matchSides(news.next, club.shortName).join(' – ')}</strong>
+              <li className={styles.rank}>
+                <Trophy size={22} aria-hidden="true" />
                 <span>
-                  {formatMatchDay(new Date(news.next.kickoff_at))} à {formatTime(new Date(news.next.kickoff_at))}
+                  <span className={styles.label}>{news.rank.competition}</span>
+                  <strong>
+                    {news.rank.teamName} : {ordinal(news.rank.row.rank)} avec {news.rank.row.points} points
+                  </strong>
                 </span>
-              </Item>
+              </li>
             )}
           </ul>
         )}
 
-        <Button block onClick={onClose}>
-          Découvrir mon app
-        </Button>
-        {!isStandalone() && (
-          <Link to="/installer" className={buttonClass('secondary', true)} onClick={onClose}>
-            <Smartphone size={20} aria-hidden="true" />
-            Installer l’app
-          </Link>
-        )}
+        <div className={styles.actions}>
+          <Button block onClick={onClose}>
+            Découvrir mon app
+          </Button>
+          {!isStandalone() && (
+            <Link to="/installer" className={buttonClass('secondary', true)} onClick={onClose}>
+              <Smartphone size={20} aria-hidden="true" />
+              Installer l’app
+            </Link>
+          )}
+        </div>
       </div>
     </dialog>
   )
 }
 
-function Item({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+/** Match en face-à-face, écusson contre écusson ; l'équipe qui reçoit à gauche. */
+function Duel({ label, match, clubName }: { label: string; match: MatchWithTeam; clubName: string }) {
+  const kickoff = new Date(match.kickoff_at)
+  const played = match.score_for !== null && match.score_against !== null
+  const us = <Side name={clubName} own />
+  const them = <Side name={match.opponent} src={match.opponent_logo} />
+  const [left, right] = match.is_home ? [match.score_for, match.score_against] : [match.score_against, match.score_for]
   return (
-    <li className={styles.item}>
-      <Icon size={22} aria-hidden="true" />
-      <span className={styles.itemText}>
-        <span className={styles.itemLabel}>{label}</span>
-        {children}
+    <li className={styles.duel}>
+      <span className={styles.label}>{[label, match.team?.name].filter(Boolean).join(' · ')}</span>
+      <span className={styles.sides}>
+        {match.is_home ? us : them}
+        <span className={styles.middle}>
+          <span className={`${styles.big} num`}>{played ? `${left} – ${right}` : formatClock(kickoff)}</span>
+          <span className={styles.day}>{formatShortDay(kickoff)}</span>
+        </span>
+        {match.is_home ? them : us}
       </span>
     </li>
+  )
+}
+
+function Side({ name, src, own }: { name: string; src?: string | null; own?: boolean }) {
+  return (
+    <span className={styles.side}>
+      <TeamCrest name={name} src={src} own={own} size={52} />
+      <span className={styles.sideName}>{name}</span>
+    </span>
   )
 }
