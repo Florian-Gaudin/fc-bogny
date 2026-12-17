@@ -52,6 +52,29 @@ npm run dev                  # → http://localhost:5173/fc-bogny/
 - **Jamais de clé `secret` / `service_role`** dans le code, le dépôt ou les secrets GitHub.
 - [`supabase/seed.sql`](supabase/seed.sql) contient des données de démonstration fictives, uniquement pour une base locale (`supabase start`, nécessite Docker).
 
+### E-mails de connexion (Brevo)
+
+La connexion se fait par un code à 6 chiffres envoyé par e-mail. Le serveur d'envoi intégré à Supabase n'écrit qu'aux membres de l'équipe du projet : il faut donc un SMTP, ici [Brevo](https://www.brevo.com/).
+
+1. **Brevo › Expéditeurs, domaines** : ajouter le nom de domaine du club et l'authentifier (enregistrements DNS donnés par Brevo : code Brevo, DKIM, DMARC), puis créer l'expéditeur, par exemple `app@<domaine>`. Sans domaine authentifié, Brevo remplace l'adresse d'envoi et les e-mails arrivent souvent dans les indésirables.
+2. **Brevo › Paramètres › SMTP et API › SMTP** : générer une **clé SMTP** (pas une clé API) et copier l'**identifiant** affiché.
+3. **Supabase › Authentication › Emails › SMTP Settings** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Sender email | l'expéditeur créé dans Brevo |
+   | Sender name | FC Bogny-sur-Meuse |
+   | Host | `smtp-relay.brevo.com` |
+   | Port | `587` |
+   | Username | l'identifiant SMTP affiché par Brevo |
+   | Password | la clé SMTP |
+
+4. **Supabase › Authentication › Emails › Templates** : coller [`supabase/templates/code-connexion.html`](supabase/templates/code-connexion.html) dans **Magic link** et **Confirm sign up**, avec l'objet « Ton code de connexion – FC Bogny ».
+5. **Supabase › Authentication › URL Configuration** : Site URL = `https://florian-gaudin.github.io/fc-bogny/`, barre finale comprise.
+6. **Supabase › Authentication › Rate Limits** : 30 e-mails par heure au départ. À augmenter le jour où tout le club s'inscrit, dans la limite de l'offre Brevo.
+
+**La clé SMTP ne va que dans Supabase** : jamais dans le code, le dépôt ni les secrets GitHub. Si un e-mail n'arrive pas, regarder les indésirables, puis les journaux transactionnels de Brevo.
+
 ### Application installable (PWA)
 
 - Plugin [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app/) : manifest (nom, icônes, captures, raccourcis) et service worker générés au build ; l'app (code, styles, polices, logos) fonctionne hors ligne une fois ouverte.

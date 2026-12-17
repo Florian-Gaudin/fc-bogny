@@ -36,6 +36,12 @@ describe('friendlyError', () => {
     expect(friendlyError({ message: 'Unable to validate email address: invalid format' })).toMatch(/adresse e-mail/)
   })
 
+  it('signale une panne d’envoi d’e-mail sans parler de droits', () => {
+    expect(friendlyError({ status: 500, message: 'Error sending magic link email' })).toMatch(/n’a pas pu être envoyé/)
+    expect(friendlyError({ status: 500, message: 'Error sending confirmation email' })).toMatch(/n’a pas pu être envoyé/)
+    expect(friendlyError({ code: 'email_address_not_authorized', message: 'Email address not authorized' })).toMatch(/n’a pas pu être envoyé/)
+  })
+
   it('traduit les contraintes de la base', () => {
     expect(friendlyError({ code: '23505', message: 'duplicate key' })).toBe('Cet élément existe déjà.')
     expect(friendlyError({ code: '23503', message: 'fk' })).toMatch(/encore utilisé/)

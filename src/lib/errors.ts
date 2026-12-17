@@ -34,6 +34,10 @@ export function friendlyError(error: unknown): string {
   if (/email rate limit|over_email_send_rate_limit/i.test(message) || code === 'over_email_send_rate_limit') {
     return 'Trop d’e-mails envoyés pour le moment. Réessaie un peu plus tard.'
   }
+  // Panne ou mauvais réglage du service d'envoi (SMTP) : la personne n'y peut rien
+  if (/error sending .*(mail|otp)|email address not authorized/i.test(message) || code === 'email_address_not_authorized') {
+    return 'L’e-mail n’a pas pu être envoyé. Réessaie plus tard ou préviens un dirigeant du club.'
+  }
   if (/token has expired|invalid.*(otp|token)|otp_expired/i.test(message) || code === 'otp_expired') {
     return 'Code incorrect ou expiré. Vérifie les 6 chiffres ou demande un nouveau code.'
   }
