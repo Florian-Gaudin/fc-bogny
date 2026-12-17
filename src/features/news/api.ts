@@ -56,9 +56,10 @@ export function useNews() {
 }
 
 /** Toutes les actus, brouillons compris (dirigeants). */
-export function useAllNews() {
+export function useAllNews(enabled = true) {
   return useQuery({
     queryKey: ['news', 'admin'],
+    enabled,
     queryFn: async (): Promise<News[]> => {
       const { data, error } = await client().from('news').select('*').order('created_at', { ascending: false }).limit(300)
       if (error) throw error

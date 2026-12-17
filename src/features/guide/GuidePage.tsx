@@ -88,6 +88,15 @@ function Guide() {
           <Go to="/admin/matchs">Gérer les matchs</Go>
         </Topic>
 
+        <Topic title="Les actus et les réseaux sociaux">
+          <p>
+            Écris l’actu depuis ton téléphone, avec une photo ou une affiche. Elle s’affiche sur l’accueil. L’app prépare ensuite une image et un
+            texte à partager sur Facebook ou Instagram.
+          </p>
+          <p>Tu peux partir d’un résultat récent, garder un brouillon ou choisir une date de publication.</p>
+          <Go to="/admin/actus">Gérer les actus</Go>
+        </Topic>
+
         <Topic title="Les effectifs">
           <p>
             Une fiche par personne : équipe, téléphone, parents, droit à l’image. Pour aller vite, importe une liste copiée depuis Excel ou

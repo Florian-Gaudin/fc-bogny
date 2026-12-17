@@ -1,52 +1,73 @@
-import { CalendarCheck, ChevronRight, LogIn, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, Link2, LogIn, Newspaper, RefreshCw, Shirt, CalendarDays, UserCog, UserRound, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Page, PageHeader } from '../components/ui'
+import { uiStyles } from '../components/ui/styles'
+import type { AppModule } from '../config/modules'
 import { useAuth } from '../features/auth/authContext'
 import { useModules } from '../features/auth/useModules'
-import styles from './SimplePage.module.css'
+import styles from './MorePage.module.css'
 
-interface Row {
+interface Shortcut {
   path: string
   label: string
-  description: string
   icon: LucideIcon
 }
 
+const MINE = ['/carte', '/installer']
+const MANAGE = ['/reglages', '/guide']
+
+/** Tout ce que le compte peut ouvrir, en icônes, rangé en trois groupes. */
 export function MorePage() {
   const { available, session, isStaff } = useAuth()
+  const modules = useModules()
+  const pick = (paths: string[]): AppModule[] => modules.filter((m) => paths.includes(m.path))
 
-  const club: Row[] = [{ path: '/calendrier', label: 'Calendrier du club', description: 'S’abonner dans son agenda', icon: CalendarCheck }]
-  const account: Row[] = available
-    ? session
-      ? [
-          { path: '/compte', label: 'Mon compte', description: 'Profil, rôle, déconnexion', icon: UserRound },
-          ...(isStaff ? [{ path: '/admin', label: 'Administration', description: 'Matchs, équipes, membres', icon: Settings }] : []),
-        ]
-      : [{ path: '/connexion', label: 'Se connecter', description: 'Avec un code reçu par e-mail', icon: LogIn }]
+  const mine: Shortcut[] = [
+    ...(available ? [session ? { path: '/compte', label: 'Mon compte', icon: UserRound } : { path: '/connexion', label: 'Connexion', icon: LogIn }] : []),
+    ...pick(MINE),
+    { path: '/calendrier', label: 'Mon agenda', icon: CalendarCheck },
+  ]
+  const club = modules.filter((m) => ![...MINE, ...MANAGE, '/calendrier'].includes(m.path))
+  const manage: Shortcut[] = isStaff
+    ? [
+        { path: '/admin/comptes', label: 'Comptes', icon: UserCog },
+        { path: '/admin/invitations', label: 'Inviter', icon: Link2 },
+        { path: '/admin/actus', label: 'Écrire une actu', icon: Newspaper },
+        { path: '/admin/matchs', label: 'Matchs', icon: CalendarDays },
+        { path: '/admin/equipes', label: 'Équipes', icon: Shirt },
+        { path: '/admin/fff', label: 'Synchro FFF', icon: RefreshCw },
+        ...pick(MANAGE),
+      ]
     : []
-  const modules: Row[] = useModules().map((m) => ({ ...m, description: m.ready ? m.description : `${m.description} · bientôt` }))
 
   return (
     <Page>
-      <PageHeader title="Plus" subtitle="Ton compte, le calendrier et tous les modules du club." />
-      {[account, club, modules]
-        .filter((group) => group.length > 0)
-        .map((group, i) => (
-          <ul key={i} className={styles.list}>
-            {group.map(({ path, label, description, icon: Icon }) => (
-              <li key={path}>
-                <Link to={path} className={styles.row}>
-                  <Icon size={22} aria-hidden="true" />
-                  <span className={styles.rowText}>
-                    <span className={styles.rowLabel}>{label}</span>
-                    <span className={styles.rowDescription}>{description}</span>
-                  </span>
-                  <ChevronRight size={20} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ))}
+      <PageHeader title="Plus" />
+      <Group title="Moi" items={mine} />
+      <Group title="Le club" items={club} />
+      {manage.length > 0 && <Group title="Gestion" items={manage} />}
     </Page>
+  )
+}
+
+function Group({ title, items }: { title: string; items: Shortcut[] }) {
+  return (
+    <section>
+      <div className={uiStyles.sectionHeader}>
+        <h2 className={uiStyles.sectionTitle}>{title}</h2>
+      </div>
+      <ul className={styles.grid}>
+        {items.map(({ path, label, icon: Icon }) => (
+          <li key={path}>
+            <Link to={path} className={styles.item}>
+              <span className={styles.icon}>
+                <Icon size={28} strokeWidth={2} aria-hidden="true" />
+              </span>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
