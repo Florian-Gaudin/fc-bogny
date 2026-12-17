@@ -1,9 +1,14 @@
 /* Pile de cartes : bords obliques comme la bande de l'écusson */
 .pile {
   display: grid;
-  gap: var(--space-4);
-  /* Pleine largeur sur téléphone ; la première carte chevauche le bas des prochains matchs */
-  margin: calc(-1 * var(--space-5) - 28px) calc(-1 * var(--space-4)) 0;
+  /* Pleine largeur, comme le bandeau des prochains matchs ; la première carte chevauche son bas */
+  margin: calc(-1 * var(--space-5) - 28px) calc(50% - 50vw) 0;
+}
+
+/* Chaque carte chevauche la précédente de la hauteur de sa coupe : le biais laisse voir
+   la carte d'avant, jamais le fond de la page */
+.pile > .card + .card {
+  margin-top: calc(-1 * var(--slant));
 }
 
 /* La dernière carte descend jusqu'en bas de la page : pas de changement de couleur après elle */
@@ -24,7 +29,8 @@
 
 .inner {
   position: relative;
-  padding: calc(var(--slant) + 10px) var(--space-4) var(--space-5);
+  /* En bas, de la place pour la coupe de la carte suivante */
+  padding: calc(var(--slant) + 10px) max(var(--space-4), calc(50vw - var(--content-max) / 2 + var(--space-4))) calc(var(--space-5) + var(--slant));
   clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
   background: var(--tone-bg);
   color: var(--tone-ink);
@@ -150,12 +156,3 @@
   transform: scale(0.98);
 }
 
-@media (min-width: 40rem) {
-  .pile {
-    margin-inline: 0;
-  }
-
-  .inner {
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  }
-}
