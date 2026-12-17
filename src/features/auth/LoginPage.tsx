@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { Mail } from 'lucide-react'
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Spinner } from '../../components/ui'
-import { friendlyError } from '../../lib/errors'
+import { friendlyError, retryAfterSeconds } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
+import { useNow } from '../../lib/useNow'
 import { rememberRedirect, safeRedirect, useAuth } from './authContext'
 import styles from './LoginPage.module.css'
+import { clearPendingCode, readPendingCode, secondsLeft, writePendingCode } from './pendingCode'
 
 const RESEND_DELAY_S = 60
 const LAST_EMAIL_KEY = 'fcb:dernier-email'
@@ -21,23 +23,21 @@ function readLastEmail(): string {
 export function LoginPage() {
   const { available, loading, session, profile, linkError } = useAuth()
   const [params] = useSearchParams()
-  const retour = safeRedirect(params.get('retour'), '/compte')
+  const retour = safeRedirect(params.get('retour'), '/')
 
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  // Un code vient d'être demandé : on revient directement à sa saisie, même après un rechargement
+  const [pending, setPending] = useState(() => readPendingCode(params.get('email')))
+  const [step, setStep] = useState<'email' | 'code'>(pending ? 'code' : 'email')
   // « ?email=… » : adresse préremplie par un QR code personnel
-  const [email, setEmail] = useState(() => params.get('email')?.trim() || readLastEmail())
+  const [email, setEmail] = useState(() => pending?.email ?? (params.get('email')?.trim() || readLastEmail()))
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [cooldown, setCooldown] = useState(0)
+  const [alreadySent, setAlreadySent] = useState(false)
+  const now = useNow(1000)
+  const cooldown = pending ? secondsLeft(pending.resendAt, now) : 0
   const codeRef = useRef<HTMLInputElement>(null)
   const justVerified = useRef(false)
-
-  useEffect(() => {
-    if (cooldown <= 0) return
-    const id = window.setTimeout(() => setCooldown((s) => s - 1), 1000)
-    return () => window.clearTimeout(id)
-  }, [cooldown])
 
   useEffect(() => {
     if (step === 'code') codeRef.current?.focus()
@@ -71,7 +71,9 @@ export function LoginPage() {
       options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`, shouldCreateUser: true },
     })
     setBusy(false)
-    if (err) {
+    // Trop tôt pour un nouvel envoi : le code précédent est déjà parti, on laisse le saisir
+    const wait = err ? retryAfterSeconds(err) : null
+    if (err && wait === null) {
       setError(friendlyError(err))
       return
     }
@@ -83,7 +85,8 @@ export function LoginPage() {
     setEmail(address)
     setCode('')
     setStep('code')
-    setCooldown(RESEND_DELAY_S)
+    setAlreadySent(wait !== null)
+    setPending(writePendingCode(address, wait ?? RESEND_DELAY_S))
   }
 
   async function verify(token: string) {
@@ -100,6 +103,7 @@ export function LoginPage() {
     }
     // La redirection se fait au rendu suivant, une fois la session et le profil chargés
     justVerified.current = true
+    clearPendingCode()
   }
 
   function onCodeChange(value: string) {
@@ -154,7 +158,8 @@ export function LoginPage() {
             }}
           >
             <p>
-              Un code à 6 chiffres vient d’être envoyé à <strong>{email}</strong>.
+              {alreadySent ? 'Un code à 6 chiffres t’a déjà été envoyé à ' : 'Un code à 6 chiffres vient d’être envoyé à '}
+              <strong>{email}</strong>. {alreadySent && 'Tape le dernier reçu.'}
             </p>
             <Field label="Code reçu par e-mail" hint="Pense à regarder dans les courriers indésirables.">
               {(a) => (
@@ -187,6 +192,8 @@ export function LoginPage() {
                 onClick={() => {
                   setStep('email')
                   setError(null)
+                  setPending(null)
+                  clearPendingCode()
                 }}
               >
                 Changer d’adresse

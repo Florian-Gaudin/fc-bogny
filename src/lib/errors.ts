@@ -19,6 +19,12 @@ function asErrorLike(error: unknown): ErrorLike {
   return { message: String(error ?? '') }
 }
 
+/** Secondes à attendre avant de redemander un code (Supabase limite les envois à une même adresse), sinon null. */
+export function retryAfterSeconds(error: unknown): number | null {
+  const wait = /after ([0-9]+) seconds?/i.exec(asErrorLike(error).message ?? '')
+  return wait ? Number(wait[1]) : null
+}
+
 /** Traduit une erreur technique en message compréhensible par tout le monde. */
 export function friendlyError(error: unknown): string {
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
@@ -29,8 +35,8 @@ export function friendlyError(error: unknown): string {
   if (DATABASE_MESSAGES.some((m) => message.startsWith(m))) return message
 
   // Connexion par e-mail (Supabase Auth)
-  const wait = /after (\d+) seconds?/i.exec(message)
-  if (wait) return `Patiente encore ${wait[1]} secondes avant de redemander un code.`
+  const wait = retryAfterSeconds(error)
+  if (wait !== null) return `Patiente encore ${wait} secondes avant de redemander un code.`
   if (/email rate limit|over_email_send_rate_limit/i.test(message) || code === 'over_email_send_rate_limit') {
     return 'Trop d’e-mails envoyés pour le moment. Réessaie un peu plus tard.'
   }
