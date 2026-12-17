@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-a000-000000000091', 'a@test.local', 'authenticated', 'authenticated'),
@@ -42,7 +42,7 @@ select is((select count(*)::int from idea_wishlists), 2, 'les dirigeants reçoiv
 reset role;
 update profiles set disabled_at = now() where id = '00000000-0000-4000-a000-000000000093';
 select pg_temp.login_as('00000000-0000-4000-a000-000000000093');
-update idea_wishlists set picks = '[]';
+select throws_ok($$ update idea_wishlists set picks = '[]' $$, '42501', null, 'un compte suspendu est refusé');
 select pg_temp.login_as('00000000-0000-4000-a000-000000000092');
 select is((select picks ->> 0 from idea_wishlists where profile_id = '00000000-0000-4000-a000-000000000093'), 'actus', 'un compte suspendu ne peut plus rien changer');
 reset role;
