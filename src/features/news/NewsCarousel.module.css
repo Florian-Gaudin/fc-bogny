@@ -207,18 +207,6 @@
   }
 }
 
-.toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: inherit;
-  cursor: pointer;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .slide,

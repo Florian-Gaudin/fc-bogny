@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CalendarDays, Pause, Play } from 'lucide-react'
+import { ArrowRight, CalendarDays } from 'lucide-react'
 import { ClubLogo } from '../../components/ClubLogo'
 import { formatMatchDay, formatShortDay, formatTime } from '../../lib/dates'
 import { newsImageUrl } from './api'
@@ -11,12 +11,14 @@ const SLIDE_MS = 6000
 
 /**
  * Actus en grand, une par une : défilement au doigt, avance automatique avec barres de progression.
- * L'avance s'arrête dès qu'on touche, et ne démarre pas si le téléphone demande moins d'animations.
+ * L'avance s'arrête dès qu'on touche, attend tant que la souris survole, et ne démarre pas
+ * si le téléphone demande moins d'animations.
  */
 export function NewsCarousel({ news }: { news: News[] }) {
   const track = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(() => news.length > 1 && !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false))
+  const [hovered, setHovered] = useState(false)
   const [visible, setVisible] = useState(false)
 
   const goTo = useCallback((i: number) => {
@@ -36,7 +38,7 @@ export function NewsCarousel({ news }: { news: News[] }) {
     return () => observer.disconnect()
   }, [])
 
-  const running = playing && visible
+  const running = playing && visible && !hovered
   useEffect(() => {
     if (!running) return
     const id = window.setTimeout(() => goTo((index + 1) % news.length), SLIDE_MS)
@@ -63,7 +65,7 @@ export function NewsCarousel({ news }: { news: News[] }) {
   }
 
   return (
-    <div className={styles.carousel} role="group" aria-roledescription="carrousel" aria-label="Dernières actus">
+    <div className={styles.carousel} role="group" aria-roledescription="carrousel" aria-label="Dernières actus" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div ref={track} className={styles.track} onScroll={onScroll} onPointerDown={() => setPlaying(false)} onFocus={(e) => e.target.matches(':focus-visible') && setPlaying(false)}>
         {news.map((n, i) => (
           <Slide key={n.id} news={n} active={i === index} single={news.length === 1} />
@@ -82,9 +84,6 @@ export function NewsCarousel({ news }: { news: News[] }) {
               </button>
             ))}
           </div>
-          <button type="button" className={styles.toggle} aria-label={playing ? 'Arrêter le défilement' : 'Faire défiler'} onClick={() => setPlaying((p) => !p)}>
-            {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          </button>
         </div>
       )}
     </div>
