@@ -1,32 +1,287 @@
-.tabs {
+/* ---------- En-tête : titre et équipes, chacune avec son rang ---------- */
+
+.hero {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: calc(-1 * var(--space-4));
+  padding-block: var(--space-3) calc(var(--space-6) + 26px);
+}
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.teams {
   display: flex;
   gap: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
-  margin: 0 calc(-1 * var(--space-4));
+  margin-inline: calc(-1 * var(--space-4));
   padding: 2px var(--space-4);
 }
 
-.tabs::-webkit-scrollbar {
+.teams::-webkit-scrollbar {
   display: none;
 }
 
-.tab {
+.teamCard {
   flex: none;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  display: grid;
+  justify-items: start;
+  width: 7.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+  font: inherit;
   font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Sur le podium : bleu ciel */
+.podium {
+  background: color-mix(in srgb, var(--club-sky) 22%, transparent);
+}
+
+.teamCard[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--club-ink);
+}
+
+.podium[aria-pressed='true'] {
+  background: var(--club-sky);
+}
+
+.teamRank {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 0.9;
+}
+
+.teamRank sup,
+.bigRank sup {
+  font-size: 0.4em;
+  vertical-align: top;
+}
+
+/* ---------- La place du club : grand, sur fond rouge ---------- */
+
+section.place {
+  display: grid;
+  gap: var(--space-3);
+  /* Le rouge chevauche le noir en biais, sans laisser voir le fond */
+  margin-top: calc(-1 * var(--space-5) - 26px);
+  padding-block: calc(26px + var(--space-3)) calc(var(--space-5) + 26px);
+  background: var(--club-red-strong);
+  clip-path: polygon(0 26px, 100% 0, 100% calc(100% - 26px), 0 100%);
+}
+
+section.place::before {
+  display: none;
+}
+
+.context {
+  font-weight: var(--weight-bold);
+}
+
+.rankLine {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.bigRank {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 9rem;
+  font-weight: 800;
+  line-height: 0.78;
+}
+
+.rankLine p {
+  padding-bottom: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.points {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gaps li {
+  display: grid;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.16);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+}
+
+.gaps strong {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bigRank {
+    animation: slide 600ms cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+}
+
+/* ---------- La course aux points ---------- */
+
+.race {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.race li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.raceRank {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 38px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    animation: grow 700ms cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.raceLabel {
+  position: absolute;
+  inset: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.raceName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raceLabel strong {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.raceLead .fill {
+  background: var(--night);
+}
+
+.raceLead .raceLabel {
+  color: var(--on-night);
+}
+
+/* Le club : barre rouge, nom en étiquette, points en rouge */
+.raceUs .track {
+  background: color-mix(in srgb, var(--club-red) 16%, var(--color-surface));
+}
+
+.raceUs .fill {
+  background: var(--club-red-strong);
+}
+
+.raceUs .raceRank,
+.raceUs .raceLabel strong {
+  color: var(--color-primary);
+}
+
+.raceUs .raceName {
+  padding: 2px var(--space-2);
+  border-radius: 6px;
+  background: var(--club-red-strong);
+  color: #ffffff;
+  font-weight: var(--weight-bold);
+}
+
+.raceOut {
+  opacity: 0.55;
+}
+
+/* ---------- Tableau complet, replié ---------- */
+
+.details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
   font-weight: var(--weight-bold);
   cursor: pointer;
 }
 
-.tab[aria-selected='true'] {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg);
+.details[open] > summary {
+  margin-bottom: var(--space-3);
 }
 
 .card {

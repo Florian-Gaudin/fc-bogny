@@ -1,101 +1,4 @@
-/* ---------- Classement de l'équipe première (carte rouge) ---------- */
-
-.rank {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.huge {
-  flex: none;
-  font-size: 7rem;
-  font-weight: 800;
-  line-height: 0.78;
-}
-
-.huge sup {
-  font-size: 0.36em;
-  vertical-align: top;
-}
-
-.rank p {
-  padding-bottom: var(--space-1);
-  font-weight: var(--weight-medium);
-}
-
-.points {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-/* Le chiffre arrive en glissant */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .huge {
-      animation: slide linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-  }
-}
-
-@keyframes slide {
-  from {
-    opacity: 0;
-    transform: translateX(-45%);
-  }
-}
-
-.rows {
-  display: grid;
-  gap: 2px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  font-weight: var(--weight-medium);
-}
-
-.rowRank,
-.pts {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 800;
-}
-
-.pts {
-  text-align: right;
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Le club : ligne blanche, rang en rouge */
-.us {
-  background: #ffffff;
-  color: var(--club-ink);
-  font-weight: var(--weight-bold);
-}
-
-.us .rowRank {
-  color: var(--club-red-strong);
-}
-
-/* ---------- Toutes les équipes (carte noire) ---------- */
+/* ---------- Toutes les équipes (carte rouge de l’accueil) ---------- */
 
 .grid {
   display: grid;
@@ -113,13 +16,13 @@
   column-gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(0 0 0 / 0.18);
   color: inherit;
   text-decoration: none;
 }
 
 .tile:hover {
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(0 0 0 / 0.26);
 }
 
 .podium,

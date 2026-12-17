@@ -1,11 +1,26 @@
 import { useSearchParams } from 'react-router'
 import { Trophy } from 'lucide-react'
-import { Notice, Page, PageHeader, Spinner } from '../../components/ui'
+import { Notice, Page, Spinner } from '../../components/ui'
+import { uiStyles } from '../../components/ui/styles'
 import { formatMatchDay } from '../../lib/dates'
 import { friendlyError } from '../../lib/errors'
 import { ordinal } from '../fff/fff'
-import { useStandings, type TeamStanding } from './api'
+import { clubRow, useStandings, type TeamStanding } from './api'
+import { clubGaps } from './gaps'
 import styles from './Standings.module.css'
+
+/** « 7e » en grand, le « e » en exposant ; lu « 7e ». */
+function Rank({ rank, className }: { rank: number; className?: string }) {
+  return (
+    <span className={className}>
+      <span aria-hidden="true">
+        {rank}
+        <sup>{rank === 1 ? 'er' : 'e'}</sup>
+      </span>
+      <span className="visually-hidden">{ordinal(rank)}</span>
+    </span>
+  )
+}
 
 export function StandingsPage() {
   const { data, isPending, isError, error } = useStandings()
@@ -18,31 +33,114 @@ export function StandingsPage() {
 
   return (
     <Page>
-      <PageHeader title="Classements" back={{ to: '/', label: 'Accueil' }} />
+      <header className={`${uiStyles.night} ${styles.hero}`}>
+        <h1 className={styles.pageTitle}>Classements</h1>
+        {standings.length > 1 && current && (
+          <div className={styles.teams} role="group" aria-label="Équipe">
+            {standings.map((s) => {
+              const row = clubRow(s)
+              return (
+                <button
+                  key={s.team_id}
+                  type="button"
+                  aria-pressed={s.team_id === current.team_id}
+                  className={row && row.rank <= 3 ? `${styles.teamCard} ${styles.podium}` : styles.teamCard}
+                  onClick={() => setParams({ equipe: String(s.team_id) }, { replace: true })}
+                >
+                  {row ? <Rank rank={row.rank} className={styles.teamRank} /> : <span className={styles.teamRank}>–</span>}
+                  <span>{s.teamName}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </header>
       {isError ? (
         <Notice tone="error">{friendlyError(error)}</Notice>
       ) : standings.length === 0 || !current ? (
         <Notice>Les classements apparaîtront dès qu’un dirigeant aura fait la mise à jour depuis la FFF.</Notice>
       ) : (
         <>
-          <div className={styles.tabs} role="tablist" aria-label="Équipe">
-            {standings.map((s) => (
-              <button
-                key={s.team_id}
-                type="button"
-                role="tab"
-                aria-selected={s.team_id === current.team_id}
-                className={styles.tab}
-                onClick={() => setParams({ equipe: String(s.team_id) }, { replace: true })}
-              >
-                {s.teamName}
-              </button>
-            ))}
-          </div>
-          <StandingTable standing={current} />
+          <ClubPlace standing={current} />
+          <Race standing={current} />
+          <details className={styles.details}>
+            <summary>Tableau complet : victoires, buts, différence</summary>
+            <StandingTable standing={current} />
+          </details>
         </>
       )}
     </Page>
+  )
+}
+
+/** La place du club en très grand, et les deux écarts qui comptent. */
+function ClubPlace({ standing }: { standing: TeamStanding }) {
+  const row = clubRow(standing)
+  const context = [standing.competition, standing.poule, standing.matchday && `${ordinal(standing.matchday)} journée`].filter(Boolean).join(' · ')
+  if (!row) {
+    return (
+      <section className={`${uiStyles.night} ${styles.place}`} aria-label={`Classement ${standing.teamName}`}>
+        <p className={styles.context}>{context}</p>
+        <p>Le club n’apparaît pas encore dans ce classement.</p>
+      </section>
+    )
+  }
+  return (
+    <section className={`${uiStyles.night} ${styles.place}`} aria-label={`Place des ${standing.teamName}`}>
+      <p className={styles.context}>{context}</p>
+      <div className={styles.rankLine}>
+        <Rank rank={row.rank} className={`${styles.bigRank} num`} />
+        <p>
+          <strong className={styles.points}>{row.points} points</strong>
+          {standing.teamName} · {row.played} matchs
+          <br />
+          {row.won} V · {row.drawn} N · {row.lost} D
+        </p>
+      </div>
+      <ul className={styles.gaps}>
+        {clubGaps(standing.rows).map((g) => (
+          <li key={g.label}>
+            <strong className="num">{g.points === 0 ? 'À égalité' : `${g.points} pt${g.points > 1 ? 's' : ''}`}</strong>
+            <span>{g.points === 0 ? g.label.replace(/^du /, 'avec le ').replace(/^d’avance sur /, 'avec ') : g.label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Les points en barres : l'écart avec le leader et les voisins se voit d'un coup d'œil. */
+function Race({ standing }: { standing: TeamStanding }) {
+  const max = Math.max(1, ...standing.rows.map((r) => r.points))
+  return (
+    <section aria-labelledby="race-title">
+      <div className={uiStyles.sectionHeader}>
+        <h2 id="race-title" className={uiStyles.sectionTitle}>
+          La course aux points
+        </h2>
+      </div>
+      <ol className={styles.race}>
+        {standing.rows.map((r) => (
+          <li key={`${r.rank}-${r.name}`} className={[r.isClub && styles.raceUs, r.rank === 1 && !r.isClub && styles.raceLead, r.withdrawn && styles.raceOut].filter(Boolean).join(' ')}>
+            <span className={`${styles.raceRank} num`}>{r.rank}</span>
+            <span className={styles.track}>
+              <span className={styles.fill} style={{ width: `${Math.max(6, Math.round((Math.max(0, r.points) / max) * 100))}%` }} />
+              <span className={styles.raceLabel}>
+                <span className={styles.raceName}>
+                  {r.name}
+                  {r.penalty > 0 && ' *'}
+                  {r.withdrawn && ' (forfait général)'}
+                </span>
+                <strong className="num">
+                  {r.points}
+                  <span className="visually-hidden"> points</span>
+                </strong>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

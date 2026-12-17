@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CalendarCheck } from 'lucide-react'
-import { Notice, Page, PageHeader, Segmented, Spinner } from '../../components/ui'
+import { Notice, Page, Spinner } from '../../components/ui'
+import { uiStyles } from '../../components/ui/styles'
 import { friendlyError } from '../../lib/errors'
 import { useTeams } from '../admin/api'
 import { matchOutcome, useAllUpcomingMatches, usePastMatches, type MatchWithTeam } from './api'
-import { MatchListItem } from './MatchListItem'
+import { MatchCard } from './MatchCard'
+import { MatchResult, MatchTicket } from './MatchListItem'
 import styles from './MatchesPage.module.css'
 
 const monthFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'long', year: 'numeric' })
@@ -19,6 +21,8 @@ function groupByMonth(matches: MatchWithTeam[]): [string, MatchWithTeam[]][] {
   return [...groups]
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
+
 export function MatchesPage() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('vue') === 'resultats' ? 'resultats' : 'avenir'
@@ -28,21 +32,21 @@ export function MatchesPage() {
   const past = usePastMatches()
   const query = tab === 'avenir' ? upcoming : past
 
-  const list = useMemo(
-    () => (query.data ?? []).filter((m) => !teamId || m.team_id === teamId),
-    [query.data, teamId],
-  )
+  const all = useMemo(() => (query.data ?? []).filter((m) => !teamId || m.team_id === teamId), [query.data, teamId])
+  // À venir : le premier match joué normalement passe en affiche, en haut
+  const next = tab === 'avenir' ? all.find((m) => m.status === 'prevu') : undefined
+  const list = next ? all.filter((m) => m.id !== next.id) : all
 
   // Bilan de la sélection (résultats uniquement)
   const record = useMemo(() => {
     const r = { V: 0, N: 0, D: 0 }
-    if (tab === 'resultats') for (const m of list) if (m.status === 'joue') { const o = matchOutcome(m); if (o) r[o]++ }
+    if (tab === 'resultats') for (const m of all) if (m.status === 'joue') { const o = matchOutcome(m); if (o) r[o]++ }
     return r
-  }, [list, tab])
+  }, [all, tab])
 
-  function update(next: Record<string, string | null>) {
+  function update(change: Record<string, string | null>) {
     const p = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(next)) {
+    for (const [k, v] of Object.entries(change)) {
       if (v === null) p.delete(k)
       else p.set(k, v)
     }
@@ -51,42 +55,50 @@ export function MatchesPage() {
 
   return (
     <Page>
-      <PageHeader title="Matchs" />
-      <Segmented
-        label="Afficher"
-        value={tab}
-        onChange={(v) => update({ vue: v === 'resultats' ? 'resultats' : null })}
-        options={[
-          { value: 'avenir', label: 'À venir' },
-          { value: 'resultats', label: 'Résultats' },
-        ]}
-      />
-
-      {(teams.data?.length ?? 0) > 1 && (
-        <div className={styles.chips} role="tablist" aria-label="Équipe">
-          <button type="button" role="tab" aria-selected={!teamId} className={styles.chip} onClick={() => update({ equipe: null })}>
-            Toutes
+      <header className={`${uiStyles.night} ${styles.hero}`}>
+        <h1 className={styles.title}>Matchs</h1>
+        {next && (
+          <section aria-label="Prochain match" className={styles.next}>
+            <p className={styles.kicker}>Prochain match</p>
+            <MatchCard match={next} />
+          </section>
+        )}
+        <div className={styles.segment} role="group" aria-label="Afficher">
+          <button type="button" aria-pressed={tab === 'avenir'} onClick={() => update({ vue: null })}>
+            À venir
           </button>
-          {teams.data?.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={teamId === t.id}
-              className={styles.chip}
-              onClick={() => update({ equipe: String(t.id) })}
-            >
-              {t.name}
-            </button>
-          ))}
+          <button type="button" aria-pressed={tab === 'resultats'} onClick={() => update({ vue: 'resultats' })}>
+            Résultats
+          </button>
         </div>
-      )}
+        {(teams.data?.length ?? 0) > 1 && (
+          <div className={styles.chips} role="group" aria-label="Équipe">
+            <button type="button" aria-pressed={!teamId} className={styles.chip} onClick={() => update({ equipe: null })}>
+              Toutes
+            </button>
+            {teams.data?.map((t) => (
+              <button key={t.id} type="button" aria-pressed={teamId === t.id} className={styles.chip} onClick={() => update({ equipe: String(t.id) })}>
+                {t.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
 
       {tab === 'resultats' && record.V + record.N + record.D > 0 && (
-        <p className={styles.record} aria-label={`${record.V} victoires, ${record.N} nuls, ${record.D} défaites`}>
-          <span className={`${styles.outcome} ${styles.oV}`}>{record.V} V</span>
-          <span className={`${styles.outcome} ${styles.oN}`}>{record.N} N</span>
-          <span className={`${styles.outcome} ${styles.oD}`}>{record.D} D</span>
+        <p className={styles.tally} aria-label={`${record.V} victoires, ${record.N} nuls, ${record.D} défaites`}>
+          <span className={styles.oV} aria-hidden="true">
+            <strong className="num">{record.V}</strong>
+            {record.V > 1 ? 'victoires' : 'victoire'}
+          </span>
+          <span className={styles.oN} aria-hidden="true">
+            <strong className="num">{record.N}</strong>
+            {record.N > 1 ? 'nuls' : 'nul'}
+          </span>
+          <span className={styles.oD} aria-hidden="true">
+            <strong className="num">{record.D}</strong>
+            {record.D > 1 ? 'défaites' : 'défaite'}
+          </span>
         </p>
       )}
 
@@ -94,17 +106,18 @@ export function MatchesPage() {
         <Spinner />
       ) : query.isError ? (
         <Notice tone="error">{friendlyError(query.error)}</Notice>
-      ) : list.length === 0 ? (
+      ) : all.length === 0 ? (
         <p className={styles.empty}>{tab === 'avenir' ? 'Aucun match programmé pour le moment.' : 'Aucun résultat pour le moment.'}</p>
       ) : (
         groupByMonth(list).map(([month, matches]) => (
           <section key={month} className={styles.group} aria-label={month}>
-            <h2 className={styles.month}>{month}</h2>
+            <h2 className={styles.month}>
+              {month.replace(/ \d{4}$/, '')}
+              <small>{plural(matches.length, 'match')}</small>
+            </h2>
             <ul className={styles.list}>
               {matches.map((m) => (
-                <li key={m.id}>
-                  <MatchListItem match={m} showTeam={!teamId} />
-                </li>
+                <li key={m.id}>{tab === 'avenir' ? <MatchTicket match={m} showTeam={!teamId} /> : <MatchResult match={m} showTeam={!teamId} />}</li>
               ))}
             </ul>
           </section>
