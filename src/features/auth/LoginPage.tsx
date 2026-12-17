@@ -24,7 +24,7 @@ export function LoginPage() {
   const retour = safeRedirect(params.get('retour'), '/compte')
 
   const [step, setStep] = useState<'email' | 'code'>('email')
-  // « ?email=… » : adresse préremplie par le QR code d'une affiche personnalisée
+  // « ?email=… » : adresse préremplie par un QR code personnel
   const [email, setEmail] = useState(() => params.get('email')?.trim() || readLastEmail())
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
