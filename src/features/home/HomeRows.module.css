@@ -2,6 +2,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Liste blanche, lisible même posée sur une carte de couleur */
+  color: var(--color-text);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -88,6 +90,7 @@
 
 .allGood {
   padding: var(--space-4);
+  color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);

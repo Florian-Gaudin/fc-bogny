@@ -20,9 +20,10 @@ export function HomePage() {
       <HomeHero news={<ClubLife />} />
       {/* Les blocs du bas glissent l'un sur l'autre ; « À toi de jouer » ferme la pile */}
       <Pile>
+        {/* Les couleurs de l'écusson, de haut en bas : bleu, rouge, blanc, rouge */}
         <FormStrip />
-        <TeamsSummary />
         <MyTeam />
+        <TeamsSummary />
         <YourTurn />
       </Pile>
     </div>

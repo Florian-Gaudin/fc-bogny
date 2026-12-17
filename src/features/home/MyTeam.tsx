@@ -51,7 +51,7 @@ export function MyTeam() {
 
   if (!team || choosing) {
     return (
-      <PileCard id="my-team-title" tone="ciel" title="Mon équipe">
+      <PileCard id="my-team-title" tone="rouge" title="Mon équipe">
         <div className={styles.choose}>
           <p>Choisis l’équipe à suivre : ses matchs et ses résultats t’attendront ici.</p>
           <Select aria-label="Équipe à suivre" value={team ? String(team.id) : ''} onChange={(e) => choose(e.target.value)}>
@@ -75,7 +75,7 @@ export function MyTeam() {
   return (
     <PileCard
       id="my-team-title"
-      tone="ciel"
+      tone="rouge"
       title={`Mon équipe · ${team.name}`}
       action={
         <button type="button" onClick={() => setChoosing(true)}>

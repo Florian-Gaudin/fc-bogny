@@ -23,7 +23,7 @@ export function TeamsSummary() {
   const withClub = (data ?? []).filter((s) => clubRow(s))
   if (withClub.length < 2) return null
   return (
-    <PileCard id="teams-title" tone="rouge" title="Toutes les équipes" action={<Link to="/classements">Classements</Link>}>
+    <PileCard id="teams-title" tone="clair" title="Toutes les équipes" action={<Link to="/classements">Classements</Link>}>
       <ul className={styles.grid}>
         {withClub.map((s) => {
           const row = clubRow(s)!

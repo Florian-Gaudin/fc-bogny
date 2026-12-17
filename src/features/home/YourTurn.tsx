@@ -71,7 +71,7 @@ function Tasks({ userId }: { userId: string }) {
 
 function TaskCard({ tasks }: { tasks: Task[] }) {
   return (
-    <PileCard id="your-turn-title" tone="clair" title="À toi de jouer">
+    <PileCard id="your-turn-title" tone="rouge" title="À toi de jouer">
       {tasks.length === 0 ? (
         <p className={styles.allGood}>
           <CircleCheck size={24} aria-hidden="true" /> Tout est en ordre. Bon match !

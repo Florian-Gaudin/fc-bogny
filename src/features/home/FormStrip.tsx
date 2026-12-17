@@ -22,7 +22,7 @@ export function FormStrip() {
   const ordered = [...recent].reverse()
 
   return (
-    <PileCard id="form-title" tone="clair" title={`La forme · ${firstTeam.name}`} action={<Link to={`/matchs?vue=resultats&equipe=${firstTeam.id}`}>Résultats</Link>}>
+    <PileCard id="form-title" tone="ciel" title={`La forme · ${firstTeam.name}`} action={<Link to={`/matchs?vue=resultats&equipe=${firstTeam.id}`}>Résultats</Link>}>
       <ol className={styles.chart} aria-label="5 derniers résultats, du plus ancien au plus récent">
         {ordered.map((m) => (
           <Bar key={m.id} match={m} />
