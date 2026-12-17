@@ -209,7 +209,9 @@ function Step({ n, visual, children }: { n: number; visual: ReactNode; children:
 }
 
 function IphoneSteps() {
+  const { session } = useAuth()
   return (
+    <>
     <ol className={styles.steps} aria-label="Installer sur iPhone en 3 étapes">
       <Step n={1} visual={<span className={styles.key}><Share size={22} /></span>}>
         Touche le bouton <strong>Partager</strong>, en bas de l’écran (en haut sur iPad).
@@ -228,6 +230,12 @@ function IphoneSteps() {
         Touche <strong>Ajouter</strong> en haut à droite. L’icône FC Bogny apparaît sur ton écran d’accueil.
       </Step>
     </ol>
+    {session && (
+      <p className={uiStyles.hint}>
+        À la première ouverture, reconnecte-toi avec un nouveau code : sur iPhone, l’app installée ne reprend pas la connexion de Safari.
+      </p>
+    )}
+    </>
   )
 }
 

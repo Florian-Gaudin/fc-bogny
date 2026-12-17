@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '../../features/auth/authContext'
-import { initials } from '../../features/auth/roles'
+import { Avatar } from '../../features/auth/Avatar'
 import { useClubIdentity } from '../../features/club/api'
 import { ClubLogo } from '../ClubLogo'
 import styles from './Header.module.css'
 
 export function Header() {
   const club = useClubIdentity()
-  const { available, session, profile, user } = useAuth()
+  const { available, session } = useAuth()
   return (
     <header className={styles.header}>
       <Link to="/" className={styles.brand} aria-label={`${club.name} — accueil`}>
@@ -18,7 +18,7 @@ export function Header() {
       {available &&
         (session ? (
           <Link to="/compte" className={styles.avatar} aria-label="Mon compte">
-            {initials({ ...profile, email: user?.email })}
+            <Avatar size={42} />
           </Link>
         ) : (
           <Link to="/connexion" className={styles.login}>

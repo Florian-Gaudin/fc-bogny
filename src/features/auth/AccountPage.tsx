@@ -1,11 +1,14 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { LogOut, Settings } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Camera, LogOut, Settings, Trash2 } from 'lucide-react'
 import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader } from '../../components/ui'
 import { buttonClass, uiStyles } from '../../components/ui/styles'
 import { friendlyError } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
+import { Avatar } from './Avatar'
 import { safeRedirect, useAuth, type Profile } from './authContext'
+import { deleteProfilePhoto, photoKey, preparePhoto, saveProfilePhoto, useProfilePhoto } from './photo'
 import { ROLE_LABELS, type AppRole } from './roles'
 
 const ROLE_HELP: Record<AppRole, string> = {
@@ -35,6 +38,8 @@ export function AccountPage() {
       {/* La clé réinitialise le formulaire quand le profil arrive ou change */}
       <ProfileForm key={profile?.updated_at ?? 'vide'} profile={profile} welcome={welcome} retour={retour} />
 
+      {user && !welcome && <PhotoCard userId={user.id} />}
+
       {role && (
         <Card title="Mon rôle">
           <div className={uiStyles.row}>
@@ -55,6 +60,70 @@ export function AccountPage() {
         Se déconnecter
       </Button>
     </Page>
+  )
+}
+
+function PhotoCard({ userId }: { userId: string }) {
+  const queryClient = useQueryClient()
+  const { data: photo } = useProfilePhoto(userId)
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function change(next: () => Promise<string | null>) {
+    setBusy(true)
+    setError(null)
+    try {
+      queryClient.setQueryData(photoKey(userId), await next())
+    } catch {
+      setError('La photo n’a pas pu être enregistrée. Essaie une autre image, ou vérifie le réseau.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card title="Ma photo">
+      <div className={uiStyles.row}>
+        <Avatar size={88} />
+        <div style={{ display: 'grid', gap: 'var(--space-2)', flex: 1 }}>
+          <Button variant="secondary" loading={busy} onClick={() => input.current?.click()}>
+            <Camera size={20} aria-hidden="true" />
+            {photo ? 'Changer' : 'Ajouter'}
+          </Button>
+          {photo && (
+            <Button
+              variant="ghost"
+              small
+              disabled={busy}
+              onClick={() => void change(() => deleteProfilePhoto(userId).then(() => null))}
+            >
+              <Trash2 size={18} aria-hidden="true" />
+              Retirer
+            </Button>
+          )}
+        </div>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Choisir une photo"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file)
+            void change(async () => {
+              const image = await preparePhoto(file)
+              await saveProfilePhoto(userId, image)
+              return image
+            })
+        }}
+      />
+      <p className={uiStyles.hint}>Visible par toi et les dirigeants du club.</p>
+      {error && <Notice tone="error">{error}</Notice>}
+    </Card>
   )
 }
 

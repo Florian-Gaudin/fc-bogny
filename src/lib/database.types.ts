@@ -352,6 +352,33 @@ export type Database = {
           },
         ]
       }
+      profile_photos: {
+        Row: {
+          image: string
+          profile_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          image: string
+          profile_id?: string
+          updated_at?: string
+        }
+        Update: {
+          image?: string
+          profile_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_photos_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -360,6 +387,7 @@ export type Database = {
           last_name: string | null
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
+          welcomed_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -369,6 +397,7 @@ export type Database = {
           last_name?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
+          welcomed_at?: string | null
         }
         Update: {
           created_at?: string
@@ -377,6 +406,7 @@ export type Database = {
           last_name?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
+          welcomed_at?: string | null
         }
         Relationships: []
       }

@@ -15,3 +15,6 @@ Thumbs.db
 # Réponses brutes de l'API FFF (contiennent des données personnelles de bénévoles) : jamais dans le dépôt public
 docs/fff-*.json
 docs/*.txt
+
+# Affiche personnalisée à offrir (adresse e-mail) : jamais dans le dépôt public
+/cadeau/
