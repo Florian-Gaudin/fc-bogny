@@ -1,5 +1,9 @@
-/* Affiche du match, posée sur le bandeau noir de l'accueil */
+/* Affiche du match, posée sur le bandeau noir de l'accueil.
+   Heure, écussons et noms suivent la largeur de la carte (cqi), du petit iPhone à la tablette. */
 .poster {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto 1fr;
   display: grid;
   gap: var(--space-3);
   height: 100%;
@@ -12,21 +16,31 @@
 
 .meta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
   min-width: 0;
 }
 
 .context {
+  display: grid;
   min-width: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.squad {
+  font-size: 0.875rem;
+  font-weight: var(--weight-bold);
+}
+
+.competition {
   overflow: hidden;
   color: var(--on-night-muted);
-  font-size: 0.75rem;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.05em;
+  font-weight: var(--weight-medium);
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -48,7 +62,6 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: start;
   gap: var(--space-2);
-  padding-top: var(--space-2);
 }
 
 .side {
@@ -61,11 +74,22 @@
 
 .team {
   font-family: var(--font-display);
-  font-size: 1.1875rem;
+  max-width: 100%;
+  font-size: clamp(0.9375rem, 6cqi, 1.25rem);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.05;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* L'écusson fixe sa taille en ligne : on la plafonne à la largeur de la carte */
+.side > :first-child {
+  width: min(72px, 25cqi) !important;
+  height: min(72px, 25cqi) !important;
+}
+
+.side > :first-child > img {
+  max-height: min(72px, 25cqi);
 }
 
 /* Le club : souligné du rouge de l'écusson */
@@ -78,21 +102,28 @@
 
 .kick {
   display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding-top: 12px;
+  place-items: center;
+  height: min(72px, 25cqi);
 }
 
 .time {
-  font-size: 3rem;
+  font-size: clamp(2rem, 15.5cqi, 3.25rem);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.01em;
 }
 
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+}
+
 .day {
   color: var(--on-night-accent);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: var(--weight-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -100,8 +131,7 @@
 }
 
 .meeting {
-  margin-top: 4px;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 0.1);
   font-size: 0.75rem;
@@ -110,41 +140,44 @@
 }
 
 .where {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--space-2);
   color: var(--on-night-muted);
   font-size: var(--text-sm);
   text-align: center;
+  text-wrap: balance;
 }
 
+
 .where svg {
-  flex: none;
-  margin-top: 3px;
+  display: inline-block;
+  vertical-align: -3px;
 }
 
 .actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-top: auto;
+  align-self: end;
 }
 
 .action {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: var(--tap-min);
-  padding: 0 var(--space-2);
+  gap: 3px;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-1);
   border: 0;
   border-radius: var(--radius-md);
   background: rgb(255 255 255 / 0.09);
   color: var(--on-night);
-  font-size: var(--text-sm);
+  font: inherit;
+  font-size: 0.8125rem;
   font-weight: var(--weight-bold);
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 

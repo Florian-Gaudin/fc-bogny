@@ -30,6 +30,21 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--on-night-muted);
+  white-space: nowrap;
+}
+
+/* Petits écrans : les points sous les cartes suffisent à se repérer */
+@media (max-width: 349px) {
+  .counter {
+    display: none;
+  }
+}
+
+@media (max-width: 379px) {
+  .header .title {
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
 }
 
 .arrow {
