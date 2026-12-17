@@ -2,8 +2,17 @@
 .pile {
   display: grid;
   gap: var(--space-4);
-  /* Pleine largeur sur téléphone */
-  margin-inline: calc(-1 * var(--space-4));
+  /* Pleine largeur sur téléphone ; la première carte chevauche le bas des prochains matchs */
+  margin: calc(-1 * var(--space-5) - 28px) calc(-1 * var(--space-4)) 0;
+}
+
+/* La dernière carte descend jusqu'en bas de la page : pas de changement de couleur après elle */
+.pile > .card:last-child {
+  margin-bottom: calc(-1 * (var(--nav-space) + var(--space-5)));
+}
+
+.pile > .card:last-child .inner {
+  padding-bottom: calc(var(--space-5) + var(--nav-space));
 }
 
 .card {

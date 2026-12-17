@@ -127,7 +127,7 @@
 }
 
 .next strong {
-  font-size: 3rem;
+  font-size: 2.5rem;
 }
 
 .duo {
@@ -159,4 +159,16 @@
   font-size: var(--text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Dans la pile, les lignes se resserrent pour que la carte tienne à l'écran */
+.rows .row {
+  min-height: 62px;
+  padding-block: var(--space-2);
+}
+
+.rows .mark {
+  min-width: 44px;
+  height: 44px;
+  font-size: 1.375rem;
 }

@@ -1,15 +1,18 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import styles from './Pile.module.css'
 
-/** Écart entre deux titres empilés en haut de l'écran. */
-const STEP = 48
+/** Écart entre deux titres empilés en haut de l'écran : le même pour toutes les cartes. */
+const STEP = 52
+/** Hauteur de la coupe oblique : collée, elle passe sous l'en-tête, sans laisser voir le fond. */
+const SLANT = 28
 
 export type PileTone = 'clair' | 'rouge' | 'noir' | 'ciel'
 
 /**
  * Pile de cartes obliques : en défilant, chaque carte glisse sur la précédente,
- * dont le titre reste visible en haut. Une carte trop haute pour l'écran
- * ne colle qu'une fois son bas atteint : rien n'est jamais caché.
+ * dont le titre reste visible en haut. Les cartes sont faites pour tenir à l'écran ;
+ * sur un très petit téléphone, une carte trop haute ne colle qu'une fois son bas
+ * atteint : rien n'est jamais caché.
  */
 export function Pile({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -22,8 +25,20 @@ export function Pile({ children }: { children: ReactNode }) {
     const layout = () => {
       const head = document.querySelector('header')?.getBoundingClientRect().bottom ?? 56
       const nav = document.querySelector('nav[aria-label="Navigation principale"]')?.getBoundingClientRect().top ?? window.innerHeight
-      cards().forEach((card, i) => {
-        card.style.top = `${Math.round(Math.min(head + 8 + i * STEP, nav - 12 - card.offsetHeight))}px`
+      const list = cards()
+      list.forEach((card, i) => {
+        const slot = head - SLANT + i * STEP
+        const inner = card.firstElementChild as HTMLElement | null
+        if (i === list.length - 1) {
+          // La dernière carte descend jusqu'en bas de la page : en fin de défilement,
+          // elle s'arrête à sa place, comme les autres, sans fond visible après elle
+          if (inner) inner.style.minHeight = `${Math.max(0, Math.round(window.innerHeight - slot))}px`
+          card.style.top = `${Math.round(slot)}px`
+          return
+        }
+        // Une carte qui était la dernière pendant le chargement reprend sa taille
+        if (inner) inner.style.minHeight = ''
+        card.style.top = `${Math.round(Math.min(slot, nav - 12 - card.offsetHeight))}px`
       })
     }
     // La carte recouverte s'efface un peu : l'œil va sur la nouvelle

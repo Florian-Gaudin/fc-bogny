@@ -51,7 +51,7 @@ function Bar({ match }: { match: MatchWithTeam }) {
   const outcome = matchOutcome(match)!
   const diff = (match.score_for ?? 0) - (match.score_against ?? 0)
   // Hauteur selon l'écart, plafonnée : un 17–0 ne doit pas écraser le reste
-  const height = Math.min(58, 12 + Math.abs(diff) * 14)
+  const height = Math.min(46, 10 + Math.abs(diff) * 12)
   const score = (
     <b className={`${styles.score} num`} aria-hidden="true">
       {match.score_for}–{match.score_against}

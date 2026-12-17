@@ -9,7 +9,7 @@
 
 .item {
   display: grid;
-  grid-template-rows: 88px 88px auto;
+  grid-template-rows: 72px 72px auto;
   text-align: center;
 }
 
