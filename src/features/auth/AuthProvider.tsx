@@ -74,7 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
 
   const signOut = useCallback(async () => {
-    await supabase?.auth.signOut()
+    // « local » : par défaut, Supabase déconnecterait aussi les autres appareils du compte
+    await supabase?.auth.signOut({ scope: 'local' })
     queryClient.removeQueries({ queryKey: ['profile'] })
     queryClient.removeQueries({ queryKey: ['admin'] })
   }, [queryClient])

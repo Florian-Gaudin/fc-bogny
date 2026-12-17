@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Smartphone, Trophy } from 'lucide-react'
 import { TeamCrest } from '../../components/TeamCrest'
 import { Button } from '../../components/ui'
@@ -21,11 +21,13 @@ const PREVIEW_PARAM = 'apercu-bienvenue'
 
 /** Accueil du président à sa première connexion (une seule fois par compte). Aperçu : « /?apercu-bienvenue ». */
 export function WelcomeDialog() {
-  const { profile, isPresident, refreshProfile } = useAuth()
+  const { loading, session, profile, isPresident, refreshProfile } = useAuth()
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const [closed, setClosed] = useState(false)
   const preview = new URLSearchParams(search).has(PREVIEW_PARAM)
+
+  if (preview && !loading && !session) return <Navigate to={`/connexion?retour=${encodeURIComponent(`/?${PREVIEW_PARAM}`)}`} replace />
 
   const open = isPresident && Boolean(profile?.first_name) && (preview || (!closed && !profile?.welcomed_at))
   if (!open || !profile) return null
