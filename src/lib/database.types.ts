@@ -187,6 +187,31 @@ export type Database = {
         }
         Relationships: []
       }
+      idea_wishlists: {
+        Row: {
+          note: string
+          picks: NonNullable<Json>
+          profile_id: string
+          sent_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          note?: string
+          picks?: NonNullable<Json>
+          profile_id?: string
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          note?: string
+          picks?: NonNullable<Json>
+          profile_id?: string
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       invitations: {
         Row: {
           created_at: string

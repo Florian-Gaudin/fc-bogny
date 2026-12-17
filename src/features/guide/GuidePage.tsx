@@ -141,6 +141,14 @@ function Guide() {
           <Go to="/buvette/bilan">Voir le bilan</Go>
         </Topic>
 
+        <Topic title="Choisir la suite de l’app">
+          <p>
+            Le vestiaire des idées montre ce que l’app pourrait faire ensuite. Garde les idées qui te plaisent, range-les par ordre d’importance,
+            puis envoie ton onze.
+          </p>
+          <Go to="/vestiaire">Entrer dans le vestiaire</Go>
+        </Topic>
+
         <Topic title="Qui peut faire quoi ?">
           <dl className={styles.roles}>
             <div>

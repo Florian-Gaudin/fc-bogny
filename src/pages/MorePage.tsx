@@ -14,7 +14,7 @@ interface Shortcut {
 }
 
 const MINE = ['/carte', '/installer']
-const MANAGE = ['/reglages', '/guide']
+const MANAGE = ['/reglages', '/guide', '/vestiaire']
 
 /** Tout ce que le compte peut ouvrir, en icônes, rangé en trois groupes. */
 export function MorePage() {

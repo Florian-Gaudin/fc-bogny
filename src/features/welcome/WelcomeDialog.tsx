@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { Smartphone, Trophy } from 'lucide-react'
+import { Gift, Smartphone, Trophy } from 'lucide-react'
 import { TeamCrest } from '../../components/TeamCrest'
 import { Button } from '../../components/ui'
 import { buttonClass } from '../../components/ui/styles'
@@ -120,12 +120,18 @@ function Content({ firstName, onClose }: { firstName: string; onClose: () => voi
           <Button block onClick={onClose}>
             Découvrir mon app
           </Button>
-          {!isStandalone() && (
-            <Link to="/installer" className={buttonClass('secondary', true)} onClick={onClose}>
-              <Smartphone size={20} aria-hidden="true" />
-              Installer l’app
+          <div className={isStandalone() ? undefined : styles.pair}>
+            <Link to="/vestiaire" className={buttonClass('secondary', true)} onClick={onClose}>
+              <Gift size={20} aria-hidden="true" />
+              Ma surprise
             </Link>
-          )}
+            {!isStandalone() && (
+              <Link to="/installer" className={buttonClass('secondary', true)} onClick={onClose}>
+                <Smartphone size={20} aria-hidden="true" />
+                Installer
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </dialog>
