@@ -273,15 +273,62 @@ section.place::before {
 /* ---------- Tableau complet, replié ---------- */
 
 .details > summary {
-  min-height: 44px;
   display: flex;
   align-items: center;
-  font-weight: var(--weight-bold);
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
   cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+/* Sans le triangle du navigateur : la flèche de droite suffit */
+.details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.details > summary:hover {
+  background: var(--color-surface-2);
+}
+
+.details > summary > span {
+  flex: 1;
+  display: grid;
+  line-height: 1.25;
+}
+
+.details > summary small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.chevron {
+  flex: none;
+  transition: transform 200ms ease;
 }
 
 .details[open] > summary {
   margin-bottom: var(--space-3);
+  border-color: var(--color-border);
+}
+
+.details:not([open]) .whenOpen,
+.details[open] .whenClosed {
+  display: none;
+}
+
+.details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 
 .card {

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router'
-import { Trophy } from 'lucide-react'
+import { ChevronDown, Table2, Trophy } from 'lucide-react'
 import { Notice, Page, Spinner } from '../../components/ui'
 import { uiStyles } from '../../components/ui/styles'
 import { formatMatchDay } from '../../lib/dates'
@@ -64,7 +64,15 @@ export function StandingsPage() {
           <ClubPlace standing={current} />
           <Race standing={current} />
           <details className={styles.details}>
-            <summary>Tableau complet : victoires, buts, différence</summary>
+            <summary>
+              <Table2 size={22} aria-hidden="true" />
+              <span>
+                <strong className={styles.whenClosed}>Voir le tableau complet</strong>
+                <strong className={styles.whenOpen}>Masquer le tableau complet</strong>
+                <small>Victoires, nuls, défaites, buts</small>
+              </span>
+              <ChevronDown size={22} aria-hidden="true" className={styles.chevron} />
+            </summary>
             <StandingTable standing={current} />
           </details>
         </>
