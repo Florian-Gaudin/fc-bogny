@@ -56,7 +56,13 @@ export function MatchesPage() {
   return (
     <Page>
       <header className={`${uiStyles.night} ${styles.hero}`}>
-        <h1 className={styles.title}>Matchs</h1>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>Matchs</h1>
+          <Link to="/calendrier" className={styles.agenda}>
+            <CalendarCheck size={16} aria-hidden="true" />
+            Dans mon agenda
+          </Link>
+        </div>
         {next && (
           <section aria-label="Prochain match" className={styles.next}>
             <p className={styles.kicker}>Prochain match</p>
@@ -124,12 +130,6 @@ export function MatchesPage() {
         ))
       )}
 
-      {tab === 'avenir' && (
-        <Link to="/calendrier" className={styles.subscribe}>
-          <CalendarCheck size={18} aria-hidden="true" />
-          Tous les matchs dans mon agenda
-        </Link>
-      )}
     </Page>
   )
 }
